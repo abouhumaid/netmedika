@@ -48,9 +48,10 @@ export function getApiAssetUrl(path: string) {
 
 export function getPaymentAccount() {
   return {
-    bankName: process.env.EXPO_PUBLIC_PAYMENT_BANK_NAME?.trim() ?? '',
-    accountName: process.env.EXPO_PUBLIC_PAYMENT_ACCOUNT_NAME?.trim() ?? '',
-    accountNumber: process.env.EXPO_PUBLIC_PAYMENT_ACCOUNT_NUMBER?.trim() ?? '',
+    bankName: process.env.EXPO_PUBLIC_PAYMENT_BANK_NAME?.trim() || 'Moniepoint MFB',
+    accountName:
+      process.env.EXPO_PUBLIC_PAYMENT_ACCOUNT_NAME?.trim() || 'Netmedika Health Solution',
+    accountNumber: process.env.EXPO_PUBLIC_PAYMENT_ACCOUNT_NUMBER?.trim() || '3001966464',
   };
 }
 

@@ -4,6 +4,7 @@ import { ArrowRight, Apple, Eye, EyeOff, LockKeyhole, Mail, Pill, ShieldCheck, S
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { Button } from '../components/common/Button';
+import { AuthLoadingOverlay } from '../components/common/LoadingSpinner';
 import './Login.css';
 
 export const Login: React.FC = () => {
@@ -38,6 +39,7 @@ export const Login: React.FC = () => {
   }
 
   return (
+    <>
     <main className="netmedika-login min-h-screen bg-white lg:grid lg:grid-cols-2">
       <section className="netmedika-login__brand relative hidden min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#0F766E] to-[#115E59] px-10 lg:flex">
         <div className="absolute inset-0 opacity-[0.055]" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
@@ -83,7 +85,7 @@ export const Login: React.FC = () => {
               </div>
             </Field>
 
-            <Button type="submit" variant="primary" size="md" isLoading={isLoading} className="netmedika-login__submit enter-btn mt-2 h-11 w-full rounded-lg bg-teal-700 text-sm font-semibold hover:bg-teal-800" rightIcon={<ArrowRight size={15}/>}>{isLoading ? 'Signing in…' : 'Sign in to dashboard'}</Button>
+            <Button type="submit" variant="primary" size="md" disabled={isLoading} className="netmedika-login__submit enter-btn mt-2 h-11 w-full rounded-lg bg-teal-700 text-sm font-semibold hover:bg-teal-800" rightIcon={<ArrowRight size={15}/>}>{isLoading ? 'Signing in…' : 'Sign in to dashboard'}</Button>
           </form>
 
           <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-slate-100"/><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Demo access</span><span className="h-px flex-1 bg-slate-100"/></div>
@@ -97,6 +99,8 @@ export const Login: React.FC = () => {
         </div>
       </section>
     </main>
+    {isLoading && <AuthLoadingOverlay />}
+    </>
   );
 };
 

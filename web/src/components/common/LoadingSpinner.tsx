@@ -14,6 +14,17 @@ export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: s
   return <Loader2 className={cn('animate-spin text-pharmacy-600', sizes[size], className)} />;
 };
 
+export const AuthLoadingOverlay: React.FC = () => (
+  <div
+    className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-slate-900/35 backdrop-blur-[2px]"
+    role="status"
+    aria-label="Verifying access"
+    aria-live="polite"
+  >
+    <LoadingSpinner size="lg" />
+  </div>
+);
+
 export const PageLoadingState: React.FC<{ message?: string }> = ({
   message = 'Loading data...',
 }) => {

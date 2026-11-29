@@ -16,13 +16,13 @@ import { ChangePassword } from './pages/ChangePassword';
 import { Notifications } from './pages/Notifications';
 import { Landing } from './pages/Landing';
 import { useAuth } from './context/AuthContext';
-import { PageLoadingState } from './components/common/LoadingSpinner';
+import { AuthLoadingOverlay } from './components/common/LoadingSpinner';
 
 const RootPage: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <PageLoadingState message="Preparing your NetMedika workspace…" />;
+  if (isLoading) return <AuthLoadingOverlay />;
   if (!isAuthenticated && location.pathname === '/') return <Landing />;
 
   return (

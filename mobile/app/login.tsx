@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { z } from 'zod';
 
 import {
+  AuthLoadingOverlay,
   AuthDivider,
   AuthSubmitButton,
   BackArrowButton,
@@ -197,6 +198,11 @@ export default function LoginScreen() {
         message={snackbarMessage}
         tone={snackbarTone}
         onHide={() => setSnackbarMessage('')}
+      />
+      <AuthLoadingOverlay
+        visible={isBusy}
+        title={socialProvider ? `Connecting to ${socialProvider === 'google' ? 'Google' : 'Apple'}` : 'Signing you in'}
+        message={socialProvider ? 'Opening a secure sign-in session…' : 'Checking your account securely…'}
       />
     </SafeAreaView>
   );

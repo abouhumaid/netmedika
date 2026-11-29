@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
+  Modal,
   Pressable,
   Text,
   TextInput,
   TextInputProps,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 
 type BackArrowButtonProps = {
   onPress?: () => void;
@@ -170,9 +172,16 @@ export function FloatingField({
   );
 }
 
-export function AuthSubmitButton({ label, onPress, disabled, compact }: AuthSubmitButtonProps) {
+export function AuthSubmitButton({
+  label,
+  onPress,
+  disabled,
+  compact,
+}: AuthSubmitButtonProps) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
       className={`items-center rounded-[16px] ${compact ? 'py-3' : 'py-3.5'} ${disabled ? 'bg-[#94D3CC]' : 'bg-pharmacy-600 active:bg-pharmacy-700'}`}
       onPress={onPress}
       disabled={disabled}>
@@ -180,6 +189,69 @@ export function AuthSubmitButton({ label, onPress, disabled, compact }: AuthSubm
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+export function AuthLoadingOverlay({
+  visible,
+  title,
+  message,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={() => {}}>
+      <View
+        accessibilityViewIsModal
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`${title}. ${message}`}
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: 'rgba(15, 23, 42, 0.35)' }}>
+        <AuthSpinner size={40} />
+      </View>
+    </Modal>
+  );
+}
+
+function AuthSpinner({ size = 20 }: { size?: number }) {
+  const rotation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 1000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [rotation]);
+
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        style={{
+          transform: [
+            {
+              rotate: rotation.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['0deg', '360deg'],
+              }),
+            },
+          ],
+        }}>
+        <FontAwesome5 name="circle-notch" size={size} color="#0F766E" />
+      </Animated.View>
+    </View>
   );
 }
 
@@ -195,16 +267,21 @@ export function AuthDivider() {
   );
 }
 
-export function SocialAuthButton({ provider, label, onPress, disabled }: SocialAuthButtonProps) {
+export function SocialAuthButton({
+  provider,
+  label,
+  onPress,
+  disabled,
+}: SocialAuthButtonProps) {
   const isApple = provider === 'apple';
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
       onPress={onPress}
       disabled={disabled}
-      className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-[14px] border border-slate-200 bg-white active:bg-slate-50 ${
-        disabled ? 'opacity-60' : ''
-      }`}>
+      className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-[14px] border border-slate-200 bg-white active:bg-slate-50">
       {isApple ? (
         <>
           <Ionicons name="logo-apple" size={18} color="#0F172A" />
