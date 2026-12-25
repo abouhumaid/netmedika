@@ -28,12 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       const me = await api.getMe();
-      if (me.role !== 'admin') {
-        api.clearTokens();
-        setUser(null);
-      } else {
-        setUser(me);
-      }
+      setUser(me);
     } catch (err) {
       console.warn('Session verification failed, logging out', err);
       api.clearTokens();
@@ -51,10 +46,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const authRes = await api.login(email, password);
-      if (authRes.user.role !== 'admin') {
-        await api.logout();
-        throw new Error('Access denied. Administrator privileges are required to access this portal.');
-      }
       setUser(authRes.user);
       return authRes.user;
     } finally {

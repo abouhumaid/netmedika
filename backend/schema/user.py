@@ -67,3 +67,12 @@ class UpdateUserRoleRequest(BaseModel):
 
 class UpdateUserStatusRequest(BaseModel):
     is_active: bool
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=2048)
+    new_password: str = Field(..., min_length=8, max_length=255)
+

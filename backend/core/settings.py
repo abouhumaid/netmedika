@@ -53,6 +53,8 @@ class Settings(BaseSettings):
 
     google_client_id: str = Field(default="", validation_alias="GOOGLE_CLIENT_ID")
     apple_client_id: str = Field(default="", validation_alias="APPLE_CLIENT_ID")
+    paystack_secret_key: SecretStr = Field(default=SecretStr(""), validation_alias="PAYSTACK_SECRET_KEY")
+    web_app_url: str = Field(default="http://localhost:5173", validation_alias="WEB_APP_URL")
 
     smtp_host: str = Field(default="", validation_alias="SMTP_HOST")
     smtp_port: int = Field(default=587, gt=0, validation_alias="SMTP_PORT")
@@ -88,6 +90,11 @@ class Settings(BaseSettings):
     @classmethod
     def normalize_oauth_client_id(cls, value: object) -> str:
         return str(value or "").strip()
+
+    @field_validator("web_app_url", mode="before")
+    @classmethod
+    def normalize_web_app_url(cls, value: object) -> str:
+        return str(value or "http://localhost:5173").strip().rstrip("/")
 
     @field_validator("supabase_url", "supabase_storage_bucket", mode="before")
     @classmethod

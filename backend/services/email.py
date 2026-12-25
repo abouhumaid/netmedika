@@ -96,3 +96,20 @@ async def _deliver(message: EmailMessage) -> None:
     if not is_email_configured():
         raise RuntimeError("SMTP email delivery is not configured")
     await asyncio.to_thread(_send_message, message)
+
+async def send_password_reset_email(email: str, username: str, reset_url: str) -> None:
+    if not is_email_configured():
+        raise RuntimeError("SMTP email delivery is not configured")
+
+    message = EmailMessage()
+    message["Subject"] = "Reset your NetMedika password"
+    message["From"] = settings.smtp_from_email
+    message["To"] = email
+    message.set_content(
+        f"Hello {username},\n\n"
+        "A password reset was requested for your NetMedika account.\n\n"
+        f"Reset your password using this link (valid for 30 minutes):\n{reset_url}\n\n"
+        "If you did not request this, you can ignore this email.\n"
+    )
+    await _deliver(message)
+

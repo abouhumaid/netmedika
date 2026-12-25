@@ -8,6 +8,7 @@ from backend.model.order import Order, OrderStatus
 from backend.model.notification import Notification
 from backend.model.token import RefreshToken
 from backend.model.user import User, UserRole
+from backend.model.wallet import Wallet, WalletTransaction
 
 __all__ = [
     "Order",
@@ -16,4 +17,6 @@ __all__ = [
     "RefreshToken",
     "User",
     "UserRole",
+    "Wallet",
+    "WalletTransaction",
 ]

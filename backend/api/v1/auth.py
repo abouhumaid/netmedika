@@ -2,25 +2,34 @@ from __future__ import annotations
 
 import logging
 import secrets
+from datetime import timedelta
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
+from jose import JWTError, jwt
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.deps import get_current_user, require_admin
+from backend.core.security import create_access_token, hash_password
+from backend.core.settings import settings
 from backend.core.database import get_db
+from backend.model.token import RefreshToken
 from backend.model.user import User
 from backend.schema.token import RefreshTokenRequest, TokenResponse
 from backend.schema.user import (
     AuthResponse,
     CreateAdminRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     SocialLoginRequest,
     UpdateUserRoleRequest,
     UpdateUserStatusRequest,
     UserResponse,
 )
-from backend.services.email import is_email_configured, send_admin_credentials
+from backend.services.email import is_email_configured, send_admin_credentials, send_password_reset_email
 from backend.services.file_upload import FileUploadService
 from backend.services.user import UserService
 
@@ -80,6 +89,60 @@ async def login(request: LoginRequest, db: AsyncSession = Depends(get_db)) -> Au
         access_token=res["access_token"],
         refresh_token=res["refresh_token"],
     )
+
+
+@router.post("/forgot-password")
+async def request_password_reset(
+    request: ForgotPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Send a short-lived password reset link without disclosing account existence."""
+    generic_message = "If an account exists for this email, password reset instructions will be sent."
+    user = await _user_service.get_by(db, email=str(request.email).lower())
+    if user is None or not user.is_active or not is_email_configured():
+        return {"message": generic_message}
+
+    token = create_access_token(
+        {"sub": str(user.id), "ver": user.token_version, "purpose": "password_reset"},
+        timedelta(minutes=30),
+    )
+    reset_url = f"{settings.web_app_url.rstrip('/')}/reset-password?token={quote(token, safe='')}"
+    try:
+        await send_password_reset_email(user.email, user.username, reset_url)
+    except Exception:
+        logger.exception("Password reset email delivery failed")
+    return {"message": generic_message}
+
+
+@router.post("/reset-password")
+async def reset_password(
+    request: ResetPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Consume a password reset token and invalidate every existing session."""
+    try:
+        claims = jwt.decode(
+            request.token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+        )
+        user_id = int(claims.get("sub", ""))
+        token_version = int(claims.get("ver", -1))
+    except (JWTError, TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="This password reset link is invalid or expired.") from None
+
+    if claims.get("purpose") != "password_reset":
+        raise HTTPException(status_code=400, detail="This password reset link is invalid or expired.")
+
+    user = (await db.execute(
+        select(User).where(User.id == user_id).with_for_update()
+    )).scalar_one_or_none()
+    if user is None or not user.is_active or user.token_version != token_version:
+        raise HTTPException(status_code=400, detail="This password reset link is invalid or expired.")
+
+    user.password_hash = hash_password(request.new_password.strip())
+    user.token_version += 1
+    await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
+    await db.commit()
+    return {"message": "Password reset successfully. Sign in with your new password."}
 
 
 @router.post("/google", response_model=AuthResponse)

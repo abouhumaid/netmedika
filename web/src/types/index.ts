@@ -83,6 +83,20 @@ export interface OrderListResponse {
   orders: Order[];
 }
 
+export interface WalletTransaction {
+  id: string;
+  direction: 'credit' | 'debit';
+  amount: number;
+  description: string;
+  created_at: string;
+}
+
+export interface WalletSummary {
+  balance: number;
+  currency: 'NGN';
+  transactions: WalletTransaction[];
+}
+
 export interface UserOrdersResponse {
   user_id: number;
   total_orders: number;

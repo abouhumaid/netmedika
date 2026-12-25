@@ -95,3 +95,12 @@ or a comma-separated list when the app uses different client IDs across
 platforms. The server validates signatures, issuer, audience, and verified
 email before creating or signing into a customer account. A social account has
 no password until the user sets one through a separate account recovery flow.
+
+## Customer wallet
+
+Wallet balances and ledger entries are stored in integer kobo. Apply the wallet
+migration with `alembic upgrade head` before serving wallet requests. Wallet
+top-ups use Paystack Checkout; configure `PAYSTACK_SECRET_KEY` on the server and
+`WEB_APP_URL` to the public web app origin. The API credits a wallet only after
+verifying a successful NGN transaction directly with Paystack. Approved order
+payments are debited transactionally from the customer's wallet.

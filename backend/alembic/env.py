@@ -14,7 +14,7 @@ from backend.core.database import Base, sync_engine
 from backend.core.settings import settings
 
 # Import all models for Alembic to detect them
-from backend.model import notification, order, token, user  # noqa: F401
+from backend.model import notification, order, token, user, wallet  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

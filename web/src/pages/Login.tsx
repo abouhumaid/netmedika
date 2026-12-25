@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Apple, Eye, EyeOff, LockKeyhole, Mail, Pill, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { Button } from '../components/common/Button';
 import { AuthLoadingOverlay } from '../components/common/LoadingSpinner';
+import { loginSchema } from '../schemas/auth';
 import './Login.css';
 
 export const Login: React.FC = () => {
@@ -22,15 +23,16 @@ export const Login: React.FC = () => {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      error('Fields required', 'Enter your administrator email and password to continue.');
+    const validation = loginSchema.safeParse({ email, password });
+    if (!validation.success) {
+      error('Check your sign-in details', validation.error.issues[0]?.message || 'Enter a valid email and password.');
       return;
     }
     setIsLoading(true);
     try {
-      await login(email.trim(), password);
-      success('Welcome back', 'Your administrator session is ready.');
-      navigate(from, { replace: true });
+      const user = await login(validation.data.email, validation.data.password);
+      success('Welcome back', 'Your NetMedika session is ready.');
+      navigate(user.role === 'customer' ? '/' : from, { replace: true });
     } catch (err) {
       error('Unable to sign in', err instanceof Error ? err.message : 'Check your credentials and try again.');
     } finally {
@@ -55,16 +57,15 @@ export const Login: React.FC = () => {
 
       <section className="netmedika-login__panel flex min-h-screen items-center justify-center bg-white px-6 py-8 sm:px-10">
         <div className="netmedika-login__content w-full max-w-[390px]">
-          <div className="mb-7 flex items-center gap-3 lg:hidden">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-white"><Pill size={22} className="-rotate-45"/></span>
-            <span><span className="block text-base font-bold text-slate-900">Netmedika</span><span className="block text-[10px] uppercase tracking-widest text-slate-400">Pharmacy operations</span></span>
-          </div>
+          <Link to="/" className="mb-7 inline-flex items-center" aria-label="NetMedika home">
+            <img src="/netmedika-auth-logo.png" alt="NetMedika" className="h-8 w-auto" />
+          </Link>
 
           <div className="mb-8">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><ShieldCheck size={19}/></div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.17em] text-teal-700">Administrator portal</p>
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.17em] text-teal-700">NetMedika account</p>
             <h2 className="text-[26px] font-semibold tracking-tight text-slate-900">Sign in</h2>
-            <p className="mt-2 text-sm leading-5 text-slate-500">Access your pharmacy workspace.</p>
+            <p className="mt-2 text-sm leading-5 text-slate-500">Sign in to manage your pharmacy workspace or medicine orders.</p>
           </div>
 
           <div className="netmedika-login__social-row">
@@ -74,7 +75,7 @@ export const Login: React.FC = () => {
           <div className="netmedika-login__divider"><span/><span>or continue with</span><span/></div>
 
           <form onSubmit={handleSubmit} noValidate>
-            <Field label="Administrator email" focused={focused === 'email'} icon={<Mail size={16}/>}>
+            <Field label="Email address" focused={focused === 'email'} icon={<Mail size={16}/>}>
             <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} onFocus={() => setFocused('email')} onBlur={() => setFocused(null)} placeholder="admin@netmedika.com" required className="netmedika-login__input w-full bg-transparent pb-2 text-sm text-slate-800 outline-none placeholder:text-slate-400" />
             </Field>
 
@@ -85,6 +86,9 @@ export const Login: React.FC = () => {
               </div>
             </Field>
 
+            <div className="mb-4 flex justify-end">
+              <Link to="/forgot-password" className="text-xs font-semibold text-teal-700 transition hover:text-teal-900">Forgot password?</Link>
+            </div>
             <Button type="submit" variant="primary" size="md" disabled={isLoading} className="netmedika-login__submit enter-btn mt-2 h-11 w-full rounded-lg bg-teal-700 text-sm font-semibold hover:bg-teal-800" rightIcon={<ArrowRight size={15}/>}>{isLoading ? 'Signing in…' : 'Sign in to dashboard'}</Button>
           </form>
 
@@ -94,7 +98,10 @@ export const Login: React.FC = () => {
             <span className="text-[10px] font-semibold text-teal-700 transition group-hover:translate-x-0.5">Auto-fill <ArrowRight size={12} className="ml-1 inline"/></span>
           </button>
 
-          <div className="mt-6 flex items-center gap-2 text-[10px] leading-4 text-slate-400"><LockKeyhole size={13} className="shrink-0 text-teal-700"/><span>Restricted to authorized pharmacy administrators.</span></div>
+          <p className="mt-5 text-center text-xs text-slate-500">
+            Need a customer account? <Link to="/register" className="font-bold text-teal-700 hover:text-teal-900">Register</Link>
+          </p>
+          <div className="mt-6 flex items-center gap-2 text-[10px] leading-4 text-slate-400"><LockKeyhole size={13} className="shrink-0 text-teal-700"/><span>Your account opens the workspace for your role.</span></div>
           <p className="mt-8 text-center text-[10px] text-slate-400">&copy; {new Date().getFullYear()} Netmedika. All rights reserved.</p>
         </div>
       </section>

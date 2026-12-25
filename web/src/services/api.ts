@@ -12,6 +12,7 @@ import type {
   UserListResponse,
   UserOrdersResponse,
   UserRole,
+  WalletSummary,
 } from '../types';
 
 const API_BASE = '/api/v1';
@@ -131,6 +132,27 @@ class ApiClient {
     return data;
   }
 
+  public async register(payload: { username: string; email: string; password: string }): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  public async requestPasswordReset(email: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  public async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, new_password: newPassword }),
+    });
+  }
+
   public async logout(): Promise<void> {
     try {
       await this.request('/auth/logout', { method: 'POST' });
@@ -228,6 +250,34 @@ class ApiClient {
 
   public async getOrder(orderId: string): Promise<{ order: Order }> {
     return this.request<{ order: Order }>(`/orders/${orderId}`);
+  }
+
+  public async getMyOrders(skip = 0, limit = 20): Promise<UserOrdersResponse> {
+    return this.request<UserOrdersResponse>(`/orders/my-orders?skip=${skip}&limit=${limit}`);
+  }
+
+  public async getWallet(): Promise<WalletSummary> {
+    return this.request<WalletSummary>('/wallet');
+  }
+
+  public async initializeWalletFunding(amount: number): Promise<{ authorization_url: string; reference: string }> {
+    return this.request<{ authorization_url: string; reference: string }>('/wallet/fund/initialize', {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  }
+
+  public async verifyWalletFunding(reference: string): Promise<{ amount: number; balance: number }> {
+    return this.request<{ amount: number; balance: number }>('/wallet/fund/verify', {
+      method: 'POST',
+      body: JSON.stringify({ reference }),
+    });
+  }
+
+  public async payOrderWithWallet(orderId: string): Promise<{ message: string; balance: number }> {
+    return this.request<{ message: string; balance: number }>(`/wallet/pay-order/${encodeURIComponent(orderId)}`, {
+      method: 'POST',
+    });
   }
 
   public async reviewOrder(orderId: string, payload: ReviewOrderRequest): Promise<{ success: boolean; message: string; order: Order }> {
