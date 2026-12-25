@@ -12,10 +12,24 @@ import type {
   UserListResponse,
   UserOrdersResponse,
   UserRole,
-  WalletSummary,
 } from '../types';
 
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+interface WalletSummary {
+  balance: number;
+  [key: string]: unknown;
+}
+
+declare global {
+  interface ImportMetaEnv {
+    readonly VITE_API_BASE_URL?: string;
+  }
+
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
+}
+
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://netmedika-16b4a8e5.fastapicloud.dev').replace(/\/+$/, '');
 const API_BASE = `${API_ORIGIN}/api/v1`;
 
 class ApiClient {
