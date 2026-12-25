@@ -82,7 +82,7 @@ API calls to `/api`, `/health`, and `/uploads` are automatically reverse-proxied
 
 Set the Vercel project root to `web`. The included `vercel.json` sends client-side routes to `index.html`, so routes such as `/register` and `/customer/orders` load correctly on direct visits.
 
-Add `VITE_API_BASE_URL` to the Vercel project's environment variables and set it to the public origin of the deployed FastAPI backend (for example, `https://api.example.com`, with no trailing slash). The backend must allow the Vercel site origin in `CORS_ORIGINS`. If the API is served from the same origin, leave `VITE_API_BASE_URL` empty and configure the host to proxy `/api`, `/health`, and `/uploads` to FastAPI.
+The included Vercel rewrites proxy `/api/*`, `/health`, and `/uploads/*` to the deployed FastAPI backend before the SPA fallback runs. Leave `VITE_API_BASE_URL` unset in Vercel so the browser uses these same-origin proxy routes. If you set `VITE_API_BASE_URL`, requests go directly to that origin and the backend must allow the Vercel site origin in `CORS_ORIGINS`.
 
 ### 3. Build for Production
 ```bash

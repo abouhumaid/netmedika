@@ -1,5 +1,17 @@
 {
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://netmedika-16b4a8e5.fastapicloud.dev/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://netmedika-16b4a8e5.fastapicloud.dev/health"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://netmedika-16b4a8e5.fastapicloud.dev/uploads/:path*"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
