@@ -2,19 +2,16 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  CheckCircle2,
-  Clock3,
   FlaskConical,
   PackageCheck,
   ReceiptText,
-  WalletCards,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { Button } from '../../components/common/Button';
 import { api } from '../../services/api';
-import type { Order, WalletSummary } from '../../types';
+import type { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { CustomerHeader } from './Header';
 
@@ -29,19 +26,9 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
     total_amount: 2500, status: 'verified', rejection_reason: null,
     created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   }] : []);
-  const [wallet, setWallet] = useState<WalletSummary | null>(preview ? {
-    balance: 12500, currency: 'NGN', transactions: [
-      { id: 'preview-credit', direction: 'credit', amount: 15000, description: 'Wallet funding via Paystack', created_at: new Date().toISOString() },
-      { id: 'preview-debit', direction: 'debit', amount: 2500, description: 'Payment for order ORD-PREVIEW-01', created_at: new Date(Date.now() - 86_400_000).toISOString() },
-    ],
-  } : null);
   const [isLoading, setIsLoading] = useState(!preview);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isFundingOpen, setIsFundingOpen] = useState(false);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
-  const [fundAmount, setFundAmount] = useState('');
-  const [isFunding, setIsFunding] = useState(false);
-  const [payingOrder, setPayingOrder] = useState<string | null>(null);
   const [medicineName, setMedicineName] = useState('');
   const [dosageForm, setDosageForm] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState(user?.address || '');
@@ -52,33 +39,10 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   const refresh = useCallback(async (showSpinner = false) => {
     if (showSpinner) setIsRefreshing(true);
     try {
-      const [orderResult, walletResult] = await Promise.allSettled([
-        api.getMyOrders(0, 20),
-        api.getWallet(),
-      ]);
-      const failedRequests: string[] = [];
-
-      if (orderResult.status === 'fulfilled') {
-        setOrders(orderResult.value.orders || []);
-      } else {
-        const reason = orderResult.reason;
-        failedRequests.push(`orders${reason instanceof Error ? ` (${reason.message})` : ''}`);
-      }
-
-      if (walletResult.status === 'fulfilled') {
-        setWallet(walletResult.value);
-      } else {
-        setWallet(null);
-        const reason = walletResult.reason;
-        failedRequests.push(`wallet${reason instanceof Error ? ` (${reason.message})` : ''}`);
-      }
-
-      if (failedRequests.length > 0) {
-        error(
-          'Some dashboard data could not load',
-          `Could not load ${failedRequests.join(' and ')}. Refresh to try again.`,
-        );
-      }
+      const orderResult = await api.getMyOrders(0, 20);
+      setOrders(orderResult.orders || []);
+    } catch (err) {
+      error('Could not load your orders', err instanceof Error ? err.message : 'Please try again.');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -88,24 +52,6 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   useEffect(() => {
     if (!preview) void refresh();
   }, [preview, refresh]);
-
-  // useEffect(() => {
-  //   if (preview) return;
-  //   const reference = searchParams.get('reference');
-  //   if (!reference) return;
-  //   let active = true;
-  //   api.verifyWalletFunding(reference)
-  //     .then((result) => {
-  //       if (!active) return;
-  //       success('Wallet funded', `₦${result.amount.toLocaleString('en-NG')} has been added to your wallet.`);
-  //       void refresh();
-  //     })
-  //     .catch((err: unknown) => error('Funding not confirmed', err instanceof Error ? err.message : 'Check your wallet activity or try again.'))
-  //     .finally(() => {
-  //       if (active) setSearchParams({}, { replace: true });
-  //     });
-  //   return () => { active = false; };
-  // }, [error, preview, refresh, searchParams, setSearchParams, success]);
 
   const activeOrders = useMemo(() => orders.filter((order) => ACTIVE_STATUSES.has(order.status)), [orders]);
   const recentOrders = useMemo(() => orders.slice(0, 4), [orders]);
@@ -139,43 +85,13 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
     }
   }
 
-  async function handleFundWallet(event: React.FormEvent) {
-    event.preventDefault();
-    const amount = Number(fundAmount);
-    if (!Number.isFinite(amount) || amount < 100) {
-      error('Minimum amount is ₦100', 'Enter an amount of ₦100 or more.');
-      return;
-    }
-    setIsFunding(true);
-    try {
-      const payment = await api.initializeWalletFunding(amount);
-      window.location.assign(payment.authorization_url);
-    } catch (err) {
-      error('Could not start payment', err instanceof Error ? err.message : 'Please try again.');
-      setIsFunding(false);
-    }
-  }
-
-  async function handleWalletPayment(order: Order) {
-    setPayingOrder(order.order_id);
-    try {
-      const result = await api.payOrderWithWallet(order.order_id);
-      success('Payment complete', result.message);
-      await refresh();
-    } catch (err) {
-      error('Payment failed', err instanceof Error ? err.message : 'Please check your balance and try again.');
-    } finally {
-      setPayingOrder(null);
-    }
-  }
-
   if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center bg-[#F5F7F6] text-sm font-semibold text-slate-500">Loading your health hub…</div>;
   }
 
   return (
     <main className="min-h-screen bg-[#F5F7F6] text-[#172321]">
-      <CustomerHeader preview={preview} refreshing={isRefreshing} onRefresh={() => void refresh(true)} walletBalance={wallet?.balance} />
+      <CustomerHeader preview={preview} refreshing={isRefreshing} onRefresh={() => void refresh(true)} />
 
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-7 sm:px-8 sm:pt-10 lg:px-12">
         <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0F766E] to-[#115E59] px-6 py-7 text-white shadow-[0_22px_50px_rgba(15,118,110,.17)] sm:px-9 sm:py-9">
@@ -184,7 +100,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
           <div className="relative max-w-2xl">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-teal-100">Your health hub</p>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Hello, {greetingName}.</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-teal-50/80 sm:text-base">Manage your medicine orders, check their progress, and pay securely from your NetMedika wallet.</p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-teal-50/80 sm:text-base">Manage your medicine orders and check their progress from your NetMedika account.</p>
           </div>
         </section>
 
@@ -214,7 +130,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
             </div>
             <div className="overflow-hidden rounded-[22px] border border-slate-100 bg-white shadow-sm">
               {recentOrders.length ? recentOrders.map((order, index) => (
-                <OrderRow key={order.order_id} order={order} isLast={index === recentOrders.length - 1} isPaying={payingOrder === order.order_id} preview={preview} walletBalance={wallet?.balance || 0} onPay={() => void handleWalletPayment(order)} onFund={() => { setFundAmount(String(Math.max(100, Math.ceil(order.total_amount - (wallet?.balance || 0))))); setIsFundingOpen(true); }} />
+                <OrderRow key={order.order_id} order={order} isLast={index === recentOrders.length - 1} />
               )) : (
                 <div className="flex flex-col items-center px-6 py-10 text-center">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F5F2] text-[#0F766E]"><PackageCheck size={22} /></span>
@@ -245,22 +161,11 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
         </div>
       </div>}
 
-      {isFundingOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000024]/45 p-4 backdrop-blur-sm" onClick={() => setIsFundingOpen(false)}>
-        <div role="dialog" aria-modal="true" aria-labelledby="fund-wallet-title" className="w-full max-w-md rounded-[26px] bg-white p-6 shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
-          <div className="flex items-start justify-between"><div><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8F5F2] text-[#0F766E]"><WalletCards size={21} /></span><h2 id="fund-wallet-title" className="mt-4 text-xl font-extrabold">Add funds to wallet</h2><p className="mt-1 text-xs text-slate-500">Choose an amount to securely add with Paystack.</p></div><button type="button" aria-label="Close" onClick={() => setIsFundingOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={18} /></button></div>
-          <form onSubmit={handleFundWallet} className="mt-6">
-            <label htmlFor="fund-amount" className="mb-2 block text-xs font-bold text-slate-600">Amount in Nigerian naira</label>
-            <div className="flex items-center rounded-xl border border-slate-200 px-3 focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-[#0F766E]/10"><span className="font-bold text-slate-400">₦</span><input id="fund-amount" type="number" min="100" step="1" required value={fundAmount} onChange={(event) => setFundAmount(event.target.value)} placeholder="5,000" className="h-12 w-full bg-transparent px-2 text-sm font-semibold text-slate-800 outline-none" /></div>
-            <p className="mt-2 text-[10px] text-slate-400">Minimum top-up: ₦100. Your wallet is credited after Paystack confirms payment.</p>
-            <Button type="submit" isLoading={isFunding} className="mt-5 h-11 w-full rounded-xl bg-[#0F766E] text-sm font-bold hover:bg-[#115E59]" rightIcon={<ArrowRight size={15} />}>Continue to Paystack</Button>
-          </form>
-        </div>
-      </div>}
     </main>
   );
 };
 
-function OrderRow({ order, isLast, isPaying, preview, walletBalance, onPay, onFund }: { order: Order; isLast: boolean; isPaying: boolean; preview: boolean; walletBalance: number; onPay: () => void; onFund: () => void }) {
+function OrderRow({ order, isLast }: { order: Order; isLast: boolean }) {
   const isVerified = order.status === 'verified';
   const statusTone = ['paid', 'completed', 'delivered'].includes(order.status)
     ? 'bg-emerald-50 text-emerald-700'
@@ -276,7 +181,7 @@ function OrderRow({ order, isLast, isPaying, preview, walletBalance, onPay, onFu
       <span className="min-w-[8rem] flex-1"><span className="block truncate text-xs font-extrabold text-slate-800">{order.medication_name || 'Prescription order'}</span><span className="mt-1 block text-[10px] text-slate-400">#{order.order_id} · {formatDate(order.created_at)}</span></span>
       <span className={`rounded-lg px-2.5 py-1.5 text-[9px] font-extrabold uppercase tracking-wide ${statusTone}`}>{order.status}</span>
       {order.total_amount > 0 && <span className="w-full pl-[3.25rem] text-[11px] font-bold text-slate-600 sm:w-auto sm:pl-0">{formatCurrency(order.total_amount)}</span>}
-      {isVerified && order.total_amount > 0 && <button type="button" onClick={walletBalance >= order.total_amount ? onPay : onFund} disabled={isPaying || preview} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 text-[10px] font-extrabold text-white transition hover:bg-[#115E59] disabled:opacity-60">{preview ? <WalletCards size={13} /> : isPaying ? <Clock3 size={13} className="animate-spin" /> : walletBalance >= order.total_amount ? <CheckCircle2 size={13} /> : <WalletCards size={13} />}{preview ? 'Preview only' : isPaying ? 'Paying…' : walletBalance >= order.total_amount ? 'Pay with wallet' : 'Top up to pay'}</button>}
+      {isVerified && order.total_amount > 0 && <Link to="/customer/wallet" className="ml-auto inline-flex min-h-9 items-center rounded-lg bg-slate-100 px-3 text-[10px] font-extrabold text-slate-500 transition hover:bg-[#E8F5F2] hover:text-[#0F766E]">Wallet payments coming soon</Link>}
       {isVerified && order.total_amount <= 0 && <span className="ml-auto text-[10px] font-semibold text-slate-400">Awaiting price</span>}
     </div>
   );

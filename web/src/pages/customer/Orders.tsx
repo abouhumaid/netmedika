@@ -16,7 +16,7 @@ export function CustomerOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState('all');
-  const refresh = useCallback(async (manual = false) => { manual ? setRefreshing(true) : setLoading(true); try { const result = await api.getMyOrders(0, 100); setOrders(result.orders || []); } catch (err) { error('Could not load orders', err instanceof Error ? err.message : 'Please try again.'); } finally { setLoading(false); setRefreshing(false); } }, [error]);
+  const refresh = useCallback(async (manual = false) => { manual ? setRefreshing(true) : setLoading(true); try { const result = await api.getMyOrders(0, 50); setOrders(result.orders || []); } catch (err) { error('Could not load orders', err instanceof Error ? err.message : 'Please try again.'); } finally { setLoading(false); setRefreshing(false); } }, [error]);
   useEffect(() => { void refresh(); }, [refresh]);
   const shown = useMemo(() => filter === 'all' ? orders : orders.filter((o) => o.status === filter), [filter, orders]);
   return <CustomerShell title="Track your orders" subtitle="Follow each request from pharmacy review through delivery.">
