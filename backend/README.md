@@ -13,8 +13,9 @@ directory, regardless of the command's working directory.
 
 ## Database migrations
 
-After deploying backend changes that alter the user model, apply pending
-migrations before starting the API:
+For container deployments, the Docker startup command applies pending
+migrations before starting the API. For other deployment methods, apply pending
+migrations before serving requests:
 
 ```bash
 cd backend

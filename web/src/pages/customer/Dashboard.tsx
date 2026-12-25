@@ -52,11 +52,33 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   const refresh = useCallback(async (showSpinner = false) => {
     if (showSpinner) setIsRefreshing(true);
     try {
-      const [orderResult, walletResult] = await Promise.all([api.getMyOrders(0, 20), api.getWallet()]);
-      setOrders(orderResult.orders || []);
-      setWallet(walletResult);
-    } catch (err) {
-      error('Could not load your dashboard', err instanceof Error ? err.message : 'Please try again.');
+      const [orderResult, walletResult] = await Promise.allSettled([
+        api.getMyOrders(0, 20),
+        api.getWallet(),
+      ]);
+      const failedRequests: string[] = [];
+
+      if (orderResult.status === 'fulfilled') {
+        setOrders(orderResult.value.orders || []);
+      } else {
+        const reason = orderResult.reason;
+        failedRequests.push(`orders${reason instanceof Error ? ` (${reason.message})` : ''}`);
+      }
+
+      if (walletResult.status === 'fulfilled') {
+        setWallet(walletResult.value);
+      } else {
+        setWallet(null);
+        const reason = walletResult.reason;
+        failedRequests.push(`wallet${reason instanceof Error ? ` (${reason.message})` : ''}`);
+      }
+
+      if (failedRequests.length > 0) {
+        error(
+          'Some dashboard data could not load',
+          `Could not load ${failedRequests.join(' and ')}. Refresh to try again.`,
+        );
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
