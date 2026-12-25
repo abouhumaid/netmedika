@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Apple, Eye, EyeOff, LockKeyhole, Mail, Pill, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Apple, Eye, EyeOff, LockKeyhole, Mail, Pill, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { Button } from '../components/common/Button';
 import { AuthLoadingOverlay } from '../components/common/LoadingSpinner';
 import { loginSchema } from '../schemas/auth';
-import './Login.css';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
@@ -32,7 +31,12 @@ export const Login: React.FC = () => {
     try {
       const user = await login(validation.data.email, validation.data.password);
       success('Welcome back', 'Your NetMedika session is ready.');
-      navigate(user.role === 'customer' ? '/' : from, { replace: true });
+      const nextPath = user.role === 'customer'
+        ? (from.startsWith('/customer/') ? from : '/customer/dashboard')
+        : (from.startsWith('/admin/') || from === '/admin'
+          ? from
+          : '/admin');
+      navigate(nextPath, { replace: true });
     } catch (err) {
       error('Unable to sign in', err instanceof Error ? err.message : 'Check your credentials and try again.');
     } finally {
@@ -92,16 +96,9 @@ export const Login: React.FC = () => {
             <Button type="submit" variant="primary" size="md" disabled={isLoading} className="netmedika-login__submit enter-btn mt-2 h-11 w-full rounded-lg bg-teal-700 text-sm font-semibold hover:bg-teal-800" rightIcon={<ArrowRight size={15}/>}>{isLoading ? 'Signing in…' : 'Sign in to dashboard'}</Button>
           </form>
 
-          <div className="my-5 flex items-center gap-3"><span className="h-px flex-1 bg-slate-100"/><span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Demo access</span><span className="h-px flex-1 bg-slate-100"/></div>
-          <button type="button" onClick={() => { setEmail('admin@netmedika.com'); setPassword('Admin123456!'); }} className="netmedika-login__demo group flex w-full items-center justify-between rounded-lg border border-teal-100 bg-teal-50/70 px-3.5 py-3 text-left transition hover:border-teal-200 hover:bg-teal-50">
-            <span className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white"><Sparkles size={14}/></span><span><span className="block text-xs font-semibold text-slate-800">Quick-fill demo credentials</span><span className="mt-0.5 block text-[11px] text-slate-500">admin@netmedika.com</span></span></span>
-            <span className="text-[10px] font-semibold text-teal-700 transition group-hover:translate-x-0.5">Auto-fill <ArrowRight size={12} className="ml-1 inline"/></span>
-          </button>
-
           <p className="mt-5 text-center text-xs text-slate-500">
             Need a customer account? <Link to="/register" className="font-bold text-teal-700 hover:text-teal-900">Register</Link>
           </p>
-          <div className="mt-6 flex items-center gap-2 text-[10px] leading-4 text-slate-400"><LockKeyhole size={13} className="shrink-0 text-teal-700"/><span>Your account opens the workspace for your role.</span></div>
           <p className="mt-8 text-center text-[10px] text-slate-400">&copy; {new Date().getFullYear()} Netmedika. All rights reserved.</p>
         </div>
       </section>

@@ -229,7 +229,7 @@ export const Orders: React.FC = () => {
                   <tr
                     key={order.order_id}
                     className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
-                    onClick={() => navigate(`/orders/${order.order_id}`)}
+                    onClick={() => navigate(`/admin/orders/${order.order_id}`)}
                   >
                     <td className="py-4 px-5 font-mono text-xs font-bold text-pharmacy-700 whitespace-nowrap">
                       {order.order_id}

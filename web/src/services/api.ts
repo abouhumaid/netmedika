@@ -15,7 +15,8 @@ import type {
   WalletSummary,
 } from '../types';
 
-const API_BASE = '/api/v1';
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api/v1`;
 
 class ApiClient {
   private accessToken: string | null = null;
@@ -326,7 +327,7 @@ class ApiClient {
 
   // Health
   public async checkHealth(): Promise<{ status: string }> {
-    const res = await fetch('/health');
+    const res = await fetch(`${API_ORIGIN}/health`);
     if (!res.ok) throw new Error('Health check failed');
     return res.json();
   }

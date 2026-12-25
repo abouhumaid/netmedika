@@ -22,19 +22,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
   const navItems = [
     {
       name: 'Dashboard',
-      path: '/',
+      path: '/admin',
       icon: LayoutDashboard,
       badge: null,
     },
     {
       name: 'Orders & Prescriptions',
-      path: '/orders',
+      path: '/admin/orders',
       icon: ClipboardList,
       badge: pendingCount > 0 ? pendingCount : null,
     },
     {
       name: 'Users',
-      path: '/users',
+      path: '/admin/users',
       icon: Users,
       badge: null,
     },
@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/'}
+              end={item.path === '/admin'}
               onClick={onCloseMobile}
               className={({ isActive }) =>
                 cn(

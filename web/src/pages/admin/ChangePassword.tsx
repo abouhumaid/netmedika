@@ -45,7 +45,7 @@ export const ChangePassword: React.FC = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-5 animate-in fade-in duration-200">
       <div>
-        <Link to="/profile" className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800"><ArrowLeft className="h-3.5 w-3.5"/>Back to profile</Link>
+        <Link to="/admin/profile" className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800"><ArrowLeft className="h-3.5 w-3.5"/>Back to profile</Link>
         <h2 className="text-xl font-bold tracking-tight text-slate-900">Change Password</h2>
         <p className="mt-0.5 text-xs text-slate-500">Update the password used to access your administrator account.</p>
       </div>

@@ -57,7 +57,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <button type="button" onClick={() => navigate('/notifications')} aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : 'Notifications'} title="Notifications" className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800">
+        <button type="button" onClick={() => navigate('/admin/notifications')} aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : 'Notifications'} title="Notifications" className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800">
           <Bell className="h-5 w-5" />
           {unreadNotifications > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>}
         </button>
@@ -69,8 +69,8 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
           </button>
           {menuOpen && <div role="menu" className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
             <div className="border-b border-slate-100 px-3.5 py-2.5"><p className="truncate text-sm font-semibold text-slate-800">{user?.username || 'Admin'}</p><p className="truncate text-xs text-slate-500">{user?.email}</p></div>
-            <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); navigate('/profile'); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4 text-slate-400"/>Profile</button>
-            <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); navigate('/change-password'); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"><KeyRound className="h-4 w-4 text-slate-400"/>Change password</button>
+            <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); navigate('/admin/profile'); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4 text-slate-400"/>Profile</button>
+            <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); navigate('/admin/change-password'); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50"><KeyRound className="h-4 w-4 text-slate-400"/>Change password</button>
             <button role="menuitem" type="button" onClick={async () => { setMenuOpen(false); await logout(); navigate('/login', { replace: true }); }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-rose-600 hover:bg-rose-50"><LogOut className="h-4 w-4"/>Log out</button>
           </div>}
         </div>

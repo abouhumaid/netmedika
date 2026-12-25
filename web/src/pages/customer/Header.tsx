@@ -6,7 +6,7 @@ import { api } from '../../services/api';
 import { formatCurrency, resolveMediaUrl } from '../../utils/formatters';
 
 const navItems = [
-  { label: 'Dashboard', to: '/' },
+  { label: 'Dashboard', to: '/customer/dashboard' },
   { label: 'New order', to: '/customer/orders/new' },
   { label: 'Track orders', to: '/customer/orders' },
   { label: 'Wallet', to: '/customer/wallet' },
@@ -50,12 +50,12 @@ export function CustomerHeader({ preview = false, refreshing = false, onRefresh,
 
   return <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 lg:px-12">
-      <Link to="/" className="flex items-center gap-3" aria-label="NetMedika customer dashboard">
+      <Link to="/customer/dashboard" className="flex items-center gap-3" aria-label="NetMedika customer dashboard">
         <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto" />
       </Link>
       <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto">
         {navItems.map((item) => {
-          const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          const active = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
           return <Link key={item.to} to={item.to} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition hover:bg-[#E8F5F2] hover:text-[#0F766E] ${active ? 'bg-[#E8F5F2] text-[#0F766E]' : 'text-slate-500'}`}>{item.label}</Link>;
         })}
       </nav>

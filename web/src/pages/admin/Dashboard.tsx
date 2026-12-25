@@ -177,12 +177,12 @@ export const Dashboard: React.FC = () => {
         </Card>
 
         <Card className="rounded-3xl border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-400"><Activity size={14} className="text-teal-600"/>Live workload</div><h2 className="mt-1.5 text-lg font-extrabold text-slate-900">Order pipeline</h2></div><button type="button" onClick={() => navigate('/orders')} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-teal-700" aria-label="View all orders"><ArrowUpRight size={17}/></button></div>
+          <div className="flex items-center justify-between"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-400"><Activity size={14} className="text-teal-600"/>Live workload</div><h2 className="mt-1.5 text-lg font-extrabold text-slate-900">Order pipeline</h2></div><button type="button" onClick={() => navigate('/admin/orders')} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-50 hover:text-teal-700" aria-label="View all orders"><ArrowUpRight size={17}/></button></div>
           <div className="mt-5 space-y-4">
             {STATUS_META.slice(0, 6).map((item) => {
               const count = counts[item.status] || 0;
               const denominator = Math.max(1, orders.length);
-              return <button key={item.status} type="button" onClick={() => navigate(`/orders?status=${item.status}`)} className="group w-full text-left">
+              return <button key={item.status} type="button" onClick={() => navigate(`/admin/orders?status=${item.status}`)} className="group w-full text-left">
                 <div className="mb-1.5 flex items-center justify-between gap-3"><span className="text-xs font-bold text-slate-600 transition group-hover:text-slate-900">{item.label}</span><span className="text-xs font-extrabold tabular-nums text-slate-800">{count}</span></div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (count / denominator) * 100)}%`, backgroundColor: item.color }}/></div>
               </button>;
@@ -201,7 +201,7 @@ export const Dashboard: React.FC = () => {
             <table className="w-full min-w-[760px] text-left">
               <thead><tr className="bg-slate-50/80 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400"><th className="px-6 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Medication</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Updated</th><th className="px-6 py-3 text-right">Actions</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
-                {orders.slice(0, 7).map((order) => <tr key={order.order_id} onClick={() => navigate(`/orders/${order.order_id}`)} className="cursor-pointer transition hover:bg-teal-50/30">
+                {orders.slice(0, 7).map((order) => <tr key={order.order_id} onClick={() => navigate(`/admin/orders/${order.order_id}`)} className="cursor-pointer transition hover:bg-teal-50/30">
                   <td className="px-6 py-4"><span className="font-mono text-xs font-extrabold text-teal-800">{order.order_id}</span><span className="mt-1 block text-[10px] text-slate-400">Qty {order.quantity}</span></td>
                   <td className="px-4 py-4"><span className="block max-w-36 truncate text-xs font-bold text-slate-800">{order.user_name || 'Customer'}</span><span className="mt-1 block max-w-40 truncate text-[10px] text-slate-400">{order.user_email || `Account #${order.user_id}`}</span></td>
                   <td className="px-4 py-4"><span className="block max-w-44 truncate text-xs font-bold text-slate-800">{order.medication_name || 'Prescription order'}</span><span className="mt-1 block text-[10px] text-slate-400">{order.dosage_form || 'Pharmacist review'}</span></td>

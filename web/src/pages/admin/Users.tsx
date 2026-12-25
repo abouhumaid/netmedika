@@ -279,7 +279,7 @@ export const UsersPage: React.FC = () => {
                 key={ord.order_id}
                 onClick={() => {
                   setIsOrdersModalOpen(false);
-                  navigate(`/orders/${ord.order_id}`);
+                  navigate(`/admin/orders/${ord.order_id}`);
                 }}
                 className="p-3.5 rounded-xl border border-slate-200 hover:border-pharmacy-400 hover:bg-pharmacy-50/20 transition-all cursor-pointer flex items-center justify-between gap-4"
               >

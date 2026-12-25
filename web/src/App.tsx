@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
@@ -25,24 +25,6 @@ import { CustomerWalletPage } from './pages/customer/WalletPage';
 import { CustomerNotificationsPage } from './pages/customer/Notifications';
 import { CustomerProfilePage } from './pages/customer/Profile';
 import { CustomerChangePasswordPage } from './pages/customer/Password';
-import { useAuth } from './context/AuthContext';
-import { AuthLoadingOverlay } from './components/common/LoadingSpinner';
-
-const RootPage: React.FC = () => {
-  const { isAuthenticated, isLoading, user } = useAuth();
-  const location = useLocation();
-
-  if (isLoading) return <AuthLoadingOverlay />;
-  if (!isAuthenticated && location.pathname === '/') return <CustomerDashboard preview />;
-  if (isAuthenticated && user?.role === 'customer') return <CustomerDashboard />;
-
-  return (
-    <ProtectedRoute>
-      <AdminLayout />
-    </ProtectedRoute>
-  );
-};
-
 const CustomerPreviewRoute: React.FC = () => {
   return <CustomerDashboard preview />;
 };
@@ -53,6 +35,7 @@ export function App() {
       <NotificationProvider>
         <AuthProvider>
           <Routes>
+            <Route path="/" element={<Landing />} />
             {/* Public route */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -60,20 +43,20 @@ export function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/landing" element={<Landing />} />
             <Route path="/customer-preview" element={<CustomerPreviewRoute />} />
-            <Route path="/customer/orders/new" element={<CustomerOrderPage />} />
-            <Route path="/customer/orders" element={<CustomerOrdersPage />} />
-            <Route path="/customer/wallet" element={<CustomerWalletPage />} />
-            <Route path="/customer/notifications" element={<CustomerNotificationsPage />} />
-            <Route path="/customer/profile" element={<CustomerProfilePage />} />
-            <Route path="/customer/change-password" element={<CustomerChangePasswordPage />} />
+            <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
+              <Route path="/customer/dashboard" element={<CustomerDashboard />} />
+              <Route path="/customer/orders/new" element={<CustomerOrderPage />} />
+              <Route path="/customer/orders" element={<CustomerOrdersPage />} />
+              <Route path="/customer/wallet" element={<CustomerWalletPage />} />
+              <Route path="/customer/notifications" element={<CustomerNotificationsPage />} />
+              <Route path="/customer/profile" element={<CustomerProfilePage />} />
+              <Route path="/customer/change-password" element={<CustomerChangePasswordPage />} />
+            </Route>
 
             {/* Protected Admin Portal */}
-            <Route
-              path="/"
-              element={<RootPage />}
-            >
+            <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
               <Route index element={<Dashboard />} />
-              <Route path="dashboard" element={<Navigate to="/" replace />} />
+              <Route path="dashboard" element={<Navigate to="/admin" replace />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:orderId" element={<OrderDetail />} />
               <Route path="users" element={<UsersPage />} />

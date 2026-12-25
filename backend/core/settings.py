@@ -30,9 +30,7 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=30, gt=0)
 
     cors_origins: Annotated[tuple[str, ...], NoDecode] = (
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:5173",
+        "https://netmedika.vercel.app"
     )
     env: str = "development"
     log_level: str = "INFO"

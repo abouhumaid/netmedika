@@ -78,6 +78,12 @@ The portal runs on **`http://localhost:5173`**.
 
 API calls to `/api`, `/health`, and `/uploads` are automatically reverse-proxied to the FastAPI server on port 8000.
 
+### Deploying to Vercel
+
+Set the Vercel project root to `web`. The included `vercel.json` sends client-side routes to `index.html`, so routes such as `/register` and `/customer/orders` load correctly on direct visits.
+
+Add `VITE_API_BASE_URL` to the Vercel project's environment variables and set it to the public origin of the deployed FastAPI backend (for example, `https://api.example.com`, with no trailing slash). The backend must allow the Vercel site origin in `CORS_ORIGINS`. If the API is served from the same origin, leave `VITE_API_BASE_URL` empty and configure the host to proxy `/api`, `/health`, and `/uploads` to FastAPI.
+
 ### 3. Build for Production
 ```bash
 npm run build

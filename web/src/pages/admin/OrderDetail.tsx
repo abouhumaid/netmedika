@@ -72,7 +72,7 @@ export const OrderDetail: React.FC = () => {
     try {
       await api.deleteOrder(order.order_id);
       success('Order Deleted', `Order #${order.order_id} has been deleted.`);
-      navigate('/orders');
+      navigate('/admin/orders');
     } catch (err: any) {
       error('Delete Failed', err.message);
     }
@@ -98,7 +98,7 @@ export const OrderDetail: React.FC = () => {
       <div className="text-center py-12">
         <h3 className="text-lg font-bold text-slate-800">Order Not Found</h3>
         <p className="text-sm text-slate-500 mt-1">Order #{orderId} could not be retrieved.</p>
-        <Button variant="secondary" className="mt-4" onClick={() => navigate('/orders')}>
+        <Button variant="secondary" className="mt-4" onClick={() => navigate('/admin/orders')}>
           Back to Orders
         </Button>
       </div>
@@ -116,7 +116,7 @@ export const OrderDetail: React.FC = () => {
       {/* Top action bar & back button */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <button
-          onClick={() => navigate('/orders')}
+          onClick={() => navigate('/admin/orders')}
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-pharmacy-700 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -389,7 +389,7 @@ export const OrderDetail: React.FC = () => {
                 size="sm"
                 variant="secondary"
                 className="w-full text-xs"
-                onClick={() => navigate(`/users`)}
+                onClick={() => navigate('/admin/users')}
               >
                 View Customer Profile in Directory
               </Button>

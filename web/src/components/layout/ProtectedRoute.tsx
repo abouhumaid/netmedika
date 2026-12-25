@@ -1,17 +1,25 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AuthLoadingOverlay } from '../common/LoadingSpinner';
 
-export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, isAdmin, isLoading } = useAuth();
+type ProtectedRouteProps = {
+  children?: React.ReactNode;
+  allowedRoles?: Array<'admin' | 'customer'>;
+};
+
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  allowedRoles = ['admin'],
+}) => {
+  const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) return <AuthLoadingOverlay />;
 
-  if (!isAuthenticated || !isAdmin) {
+  if (!isAuthenticated || !user || !allowedRoles.includes(user.role)) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return <>{children}</>;
+  return <>{children ?? <Outlet />}</>;
 };
