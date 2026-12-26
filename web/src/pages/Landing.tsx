@@ -5,7 +5,9 @@ import {
   ArrowRight,
   ClipboardCheck,
   HeartPulse,
+  Menu,
   PackageCheck,
+  X,
 } from 'lucide-react';
 
 const SERVICES = [
@@ -41,6 +43,7 @@ const HERO_HEADLINE = 'Care that moves with you.';
 
 export const Landing: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const sections = NAV_LINKS.map(({ id }) => document.getElementById(id)).filter(
@@ -65,6 +68,7 @@ export const Landing: React.FC = () => {
       key={id}
       href={`#${id}`}
       aria-current={activeSection === id ? 'location' : undefined}
+      onClick={() => setMenuOpen(false)}
       className="landing-nav-link shrink-0"
     >
       {label}
@@ -74,19 +78,29 @@ export const Landing: React.FC = () => {
   return (
   <main className="bg-[#F0FAF5] text-[#000024]">
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white text-[#000024] shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4 lg:px-12">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-8 sm:py-4 lg:px-12">
         <a href="#home" aria-label="NetMedika home" className="flex min-w-0 shrink items-center">
           <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto max-w-full object-contain sm:h-12" />
         </a>
-        <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.08em] text-slate-700 sm:gap-5 sm:text-[12px] sm:tracking-[0.12em] xl:gap-8">
-          {renderNavLinks()}
-        </nav>
-        <div className="flex shrink-0 items-center">
-        <Link to="/login" className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#0F766E] px-2.5 py-2 text-[11px] font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm">
-          Login <ArrowRight size={15} />
-        </Link>
+        <button
+          type="button"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          aria-controls="landing-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
+        >
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
         </div>
-      </div>
+      {menuOpen && <nav id="landing-navigation" aria-label="Main navigation" className="absolute inset-x-0 top-full border-b border-slate-200 bg-white px-4 py-3 shadow-lg sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
+          {renderNavLinks()}
+          <Link to="/login" onClick={() => setMenuOpen(false)} className="mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 text-xs font-extrabold text-white transition hover:bg-[#115E59]">
+            Login <ArrowRight size={15} />
+          </Link>
+        </div>
+      </nav>}
     </header>
 
     <section id="home" className="relative isolate overflow-hidden bg-[#000024] text-white">

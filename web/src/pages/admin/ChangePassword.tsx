@@ -43,7 +43,7 @@ export const ChangePassword: React.FC = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 animate-in fade-in duration-200">
+    <div className="w-full space-y-5 animate-in fade-in duration-200">
       <div>
         <AnimatedBackButton to="/admin/profile">Back to profile</AnimatedBackButton>
         <h2 className="text-xl font-bold tracking-tight text-slate-900">Change Password</h2>
