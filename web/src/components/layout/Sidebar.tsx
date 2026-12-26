@@ -57,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
       >
         {/* Brand Header */}
         <div className="flex h-[72px] items-center border-b border-slate-100 px-6 py-4">
-          <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-9 w-auto max-w-full object-contain" />
+          <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto max-w-full object-contain" />
         </div>
 
         {/* Navigation Items */}

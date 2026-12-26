@@ -10,7 +10,6 @@ import {
   Trash2,
   FileText,
   AlertCircle,
-  CheckCircle2,
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
@@ -23,17 +22,8 @@ import { UpdateStatusModal } from '../../components/orders/UpdateStatusModal';
 import { PrescriptionViewerModal } from '../../components/orders/PrescriptionViewerModal';
 import { api } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
-import type { Order, OrderStatus } from '../../types';
+import type { Order } from '../../types';
 import { formatCurrency, formatDate, resolveMediaUrl } from '../../utils/formatters';
-
-const LIFECYCLE_STEPS: { key: OrderStatus; label: string; desc: string }[] = [
-  { key: 'pending', label: 'Placed', desc: 'Prescription uploaded' },
-  { key: 'verified', label: 'Verified', desc: 'Pharmacist approved' },
-  { key: 'processing', label: 'Processing', desc: 'Patient paid' },
-  { key: 'paid', label: 'Paid', desc: 'Receipt confirmed' },
-  { key: 'delivered', label: 'Delivered', desc: 'Handed to patient' },
-  { key: 'completed', label: 'Completed', desc: 'Fulfillment done' },
-];
 
 export const OrderDetail: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -106,10 +96,6 @@ export const OrderDetail: React.FC = () => {
   }
 
   const isRejected = order.status === 'rejected';
-  const isCancelled = order.status === 'cancelled';
-
-  // Find step index in standard flow
-  const currentStepIdx = LIFECYCLE_STEPS.findIndex((s) => s.key === order.status);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-200">
@@ -215,59 +201,6 @@ export const OrderDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Order Progression Tracker (Linear Lifecycle Stepper) */}
-      {!isRejected && !isCancelled && (
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-6">
-            Fulfillment Stage
-          </h3>
-
-          <div className="relative">
-            {/* Progress line */}
-            <div className="hidden sm:block absolute top-1/2 left-0 right-0 h-1 bg-slate-100 -translate-y-1/2 z-0" />
-
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-4 relative z-10">
-              {LIFECYCLE_STEPS.map((step, idx) => {
-                const isPassed = currentStepIdx >= idx;
-                const isCurrent = currentStepIdx === idx;
-
-                return (
-                  <div key={step.key} className="flex flex-col items-center text-center">
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${
-                        isCurrent
-                          ? 'bg-pharmacy-600 text-white ring-4 ring-pharmacy-100'
-                          : isPassed
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-white border-2 border-slate-200 text-slate-400'
-                      }`}
-                    >
-                      {isPassed && !isCurrent ? (
-                        <CheckCircle2 className="w-5 h-5" />
-                      ) : (
-                        <span>{idx + 1}</span>
-                      )}
-                    </div>
-                    <div className="mt-2.5">
-                      <div
-                        className={`text-xs font-bold ${
-                          isCurrent ? 'text-pharmacy-700' : isPassed ? 'text-slate-800' : 'text-slate-400'
-                        }`}
-                      >
-                        {step.label}
-                      </div>
-                      <div className="text-[11px] text-slate-400 hidden sm:block">
-                        {step.desc}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* 2-Column Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Medication, Address & Prescription Image */}
@@ -361,35 +294,6 @@ export const OrderDetail: React.FC = () => {
 
         {/* Right Column: Customer Info & Financial Breakdown */}
         <div className="space-y-6">
-          {/* Customer Profile Card */}
-          <Card title="Patient Profile">
-            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-              <div className="w-12 h-12 rounded-xl bg-pharmacy-100 text-pharmacy-800 flex items-center justify-center font-bold text-base shrink-0 border border-pharmacy-200">
-                {(order.user_name?.[0] || 'U').toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-bold text-slate-900 truncate">
-                  {order.user_name || 'Customer Account'}
-                </h4>
-                <p className="text-xs text-slate-500 truncate">{order.user_email || '—'}</p>
-                <span className="inline-block mt-1 text-[11px] font-mono text-slate-400">
-                  User ID: #{order.user_id}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-4">
-              <Button
-                size="sm"
-                variant="secondary"
-                className="w-full text-xs"
-                onClick={() => navigate('/admin/users')}
-              >
-                View Customer Profile in Directory
-              </Button>
-            </div>
-          </Card>
-
           {/* Financial Card */}
           <Card title="Billing & Quotation">
             <div className="space-y-3 text-sm">

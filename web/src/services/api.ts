@@ -222,7 +222,7 @@ class ApiClient {
     });
   }
 
-  public async createAdminUser(payload: { username: string; email: string }): Promise<{ message: string; user: User }> {
+  public async createAdminUser(payload: { username: string; email: string; password: string }): Promise<{ message: string; user: User }> {
     return this.request<{ message: string; user: User }>('/auth/users/admin', {
       method: 'POST',
       body: JSON.stringify(payload),

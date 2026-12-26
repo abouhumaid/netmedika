@@ -79,7 +79,7 @@ export function CustomerHeader({ preview = false, refreshing = false, onRefresh 
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
       <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 lg:px-12">
         <Link to="/customer/dashboard" className="flex shrink-0 items-center gap-3" aria-label="NetMedika customer dashboard">
-          <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-9 w-auto" />
+          <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

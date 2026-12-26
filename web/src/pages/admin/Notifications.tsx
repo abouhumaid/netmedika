@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, Check, CheckCheck, ClipboardList, ExternalLink, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Bell, Check, CheckCheck, ClipboardList, RefreshCw } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageLoadingState } from '../../components/common/LoadingSpinner';
@@ -11,7 +10,6 @@ import { formatDate, formatRelativeTime } from '../../utils/formatters';
 
 export const Notifications: React.FC = () => {
   const { error, success } = useNotification();
-  const navigate = useNavigate();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,11 +71,6 @@ export const Notifications: React.FC = () => {
     }
   };
 
-  const openNotification = async (item: NotificationItem) => {
-    await markAsRead(item);
-    if (item.link) navigate(item.link);
-  };
-
   return (
     <div className="mx-auto max-w-5xl space-y-6 animate-in fade-in duration-200">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -109,13 +102,12 @@ export const Notifications: React.FC = () => {
                 <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.kind === 'order' ? 'bg-teal-100 text-teal-700' : 'bg-slate-100 text-slate-600'}`}>
                   {item.kind === 'order' ? <ClipboardList className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
                 </div>
-                <button type="button" onClick={() => void openNotification(item)} className="min-w-0 flex-1 text-left">
+                <button type="button" onClick={() => void markAsRead(item)} className="min-w-0 flex-1 text-left">
                   <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-bold text-slate-900">{item.title}</span>{!item.read_at && <span className="h-2 w-2 rounded-full bg-teal-600"/>}</div>
                   <p className="mt-1 text-sm leading-5 text-slate-600">{item.message}</p>
                   <p className="mt-1.5 text-[11px] text-slate-400" title={formatDate(item.created_at)}>{formatRelativeTime(item.created_at)}</p>
                 </button>
                 <div className="flex shrink-0 items-center gap-1">
-                  {item.link && <button type="button" aria-label="Open related page" onClick={() => void openNotification(item)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-teal-700"><ExternalLink className="h-4 w-4"/></button>}
                   {!item.read_at && <button type="button" aria-label="Mark as read" onClick={() => void markAsRead(item)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-teal-700"><Check className="h-4 w-4"/></button>}
                 </div>
               </div>

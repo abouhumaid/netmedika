@@ -44,6 +44,7 @@ export const UsersPage: React.FC = () => {
   const [isAddAdminOpen, setIsAddAdminOpen] = useState(false);
   const [adminUsername, setAdminUsername] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
   const [isCreatingAdmin, setIsCreatingAdmin] = useState(false);
   const [sortBy, setSortBy] = useState<'id' | 'username' | 'role' | 'is_active'>('id');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -108,11 +109,12 @@ export const UsersPage: React.FC = () => {
     event.preventDefault();
     setIsCreatingAdmin(true);
     try {
-      const response = await api.createAdminUser({ username: adminUsername.trim(), email: adminEmail.trim() });
+      const response = await api.createAdminUser({ username: adminUsername.trim(), email: adminEmail.trim(), password: adminPassword });
       setUsers((current) => [...current, response.user]);
       success('Admin Created', `Login credentials were emailed to ${response.user.email}.`);
       setAdminUsername('');
       setAdminEmail('');
+      setAdminPassword('');
       setIsAddAdminOpen(false);
     } catch (err: any) {
       error('Admin Creation Failed', err.message);
@@ -174,12 +176,11 @@ export const UsersPage: React.FC = () => {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1120px] border-collapse text-left">
+              <table className="w-full min-w-[980px] border-collapse text-left">
                 <thead><tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <UserSortableHeader label="ID" active={sortBy === 'id'} direction={sortDirection} onClick={() => toggleSort('id')} />
                   <UserSortableHeader label="User" active={sortBy === 'username'} direction={sortDirection} onClick={() => toggleSort('username')} />
                   <th className="px-6 py-4">Phone</th>
-                  <th className="px-6 py-4">Address</th>
                   <UserSortableHeader label="Role" active={sortBy === 'role'} direction={sortDirection} onClick={() => toggleSort('role')} />
                   <UserSortableHeader label="Account status" active={sortBy === 'is_active'} direction={sortDirection} onClick={() => toggleSort('is_active')} />
                   <th className="px-6 py-4 text-right">Actions</th>
@@ -196,7 +197,6 @@ export const UsersPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-xs text-slate-600">{u.phone_number || '—'}</td>
-                      <td className="max-w-[220px] px-6 py-4 text-xs text-slate-600"><span className="line-clamp-2">{u.address || '—'}</span></td>
                       <td className="px-6 py-4"><UserRoleBadge role={u.role} /></td>
                       <td className="px-6 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}><span className={`h-1.5 w-1.5 rounded-full ${u.is_active ? 'bg-emerald-500' : 'bg-rose-500'}`} />{u.is_active ? 'Active' : 'Blocked'}</span></td>
                       <td className="px-6 py-4 text-right"><div className="inline-flex items-center gap-2">
@@ -224,7 +224,7 @@ export const UsersPage: React.FC = () => {
         isOpen={isAddAdminOpen}
         onClose={() => setIsAddAdminOpen(false)}
         title="Add administrator"
-        subtitle="An initial password will be generated and emailed to this address."
+        subtitle="Set an initial password for this administrator."
         maxWidth="md"
       >
         <form onSubmit={handleCreateAdmin} className="space-y-4">
@@ -236,7 +236,11 @@ export const UsersPage: React.FC = () => {
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">Email address</label>
             <input type="email" value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} required autoComplete="email" className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-pharmacy-500 focus:ring-2 focus:ring-pharmacy-100" placeholder="admin@example.com" />
           </div>
-          <div className="flex items-start gap-2.5 rounded-xl border border-sky-100 bg-sky-50 p-3.5 text-xs leading-5 text-sky-800"><Mail className="mt-0.5 h-4 w-4 shrink-0"/><span>A unique temporary password will be created on the server and sent by email. It won’t be shown in this dashboard.</span></div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
+            <input type="password" value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} required minLength={8} maxLength={255} autoComplete="new-password" className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-pharmacy-500 focus:ring-2 focus:ring-pharmacy-100" placeholder="At least 8 characters" />
+          </div>
+          <div className="flex items-start gap-2.5 rounded-xl border border-sky-100 bg-sky-50 p-3.5 text-xs leading-5 text-sky-800"><Mail className="mt-0.5 h-4 w-4 shrink-0"/><span>The administrator can use this password to sign in with the email address above.</span></div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="ghost" onClick={() => setIsAddAdminOpen(false)} disabled={isCreatingAdmin}>Cancel</Button>
             <Button type="submit" variant="primary" isLoading={isCreatingAdmin}>Create admin</Button>

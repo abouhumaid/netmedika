@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import secrets
 from datetime import timedelta
 from urllib.parse import quote
 
@@ -181,7 +180,7 @@ async def create_admin_user(
     if not is_email_configured():
         raise HTTPException(status_code=503, detail="Admin email delivery is not configured")
 
-    password = secrets.token_urlsafe(18)
+    password = request.password
     try:
         user = await _user_service.prepare_admin(
             db,

@@ -58,7 +58,7 @@ export const Login: React.FC = () => {
       <section className="netmedika-login__panel flex min-h-screen items-center justify-center bg-white px-6 py-8 sm:px-10">
         <div className="netmedika-login__content w-full max-w-[390px]">
           <Link to="/" className="netmedika-login__logo" aria-label="NetMedika home">
-            <img src="/netmedika-auth-logo.png" alt="NetMedika" className="brand-logo-green" />
+            <img src="/netmedika-auth-logo.png" alt="NetMedika" />
           </Link>
 
           <div className="mb-8">

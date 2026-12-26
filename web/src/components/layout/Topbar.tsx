@@ -46,7 +46,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-[100px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-6 backdrop-blur-md sm:px-10">
+    <header className="sticky top-0 z-30 flex h-[80px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-6 backdrop-blur-md sm:px-10">
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <button type="button" onClick={onToggleSidebar} aria-label="Toggle navigation" className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden"><Menu className="h-5 w-5"/></button>
         <label className="flex w-full min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-400 focus-within:border-teal-500 focus-within:bg-white sm:gap-2.5 sm:px-3.5">

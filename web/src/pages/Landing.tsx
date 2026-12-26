@@ -78,15 +78,15 @@ export const Landing: React.FC = () => {
   return (
   <main className="bg-[#F0FAF5] text-[#000024]">
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white text-[#000024] shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
-        <a href="#home" aria-label="NetMedika home" className="flex shrink-0 items-center">
-          <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-10 w-auto object-contain sm:h-12" />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4 lg:px-12">
+        <a href="#home" aria-label="NetMedika home" className="flex min-w-0 shrink items-center">
+          <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto max-w-full object-contain sm:h-12" />
         </a>
         <nav aria-label="Main navigation" className="hidden items-center gap-5 text-[12px] font-bold uppercase tracking-[0.12em] text-slate-700 lg:flex xl:gap-8">
           {renderNavLinks()}
         </nav>
-        <div className="flex items-center gap-2">
-        <Link to="/login" className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white sm:px-5 sm:text-sm">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <Link to="/login" className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#0F766E] px-2.5 py-2 text-[11px] font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm">
           Login <ArrowRight size={15} />
         </Link>
         <button type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="landing-mobile-navigation" onClick={() => setMobileMenuOpen((open) => !open)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 lg:hidden">
@@ -210,7 +210,7 @@ export const Landing: React.FC = () => {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:px-12 lg:py-14">
         <div>
           <a href="#home" aria-label="NetMedika home" className="inline-flex rounded-lg bg-white px-3 py-1.5">
-            <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-9 w-auto object-contain" />
+            <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto object-contain" />
           </a>
           <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">Supporting clearer medicine orders, one request at a time.</p>
           <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#99F6E4] transition hover:gap-3 hover:text-white">Login to your workspace <ArrowRight size={15} /></Link>
