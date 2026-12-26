@@ -7,7 +7,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string, persistSession?: boolean) => Promise<User>;
   logout: () => Promise<void>;
   updateUser: (updated: Partial<User>) => void;
   refreshProfile: () => Promise<void>;
@@ -42,10 +42,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, [initAuth]);
 
-  const login = async (email: string, password: string): Promise<User> => {
+  const login = async (email: string, password: string, persistSession = false): Promise<User> => {
     setIsLoading(true);
     try {
-      const authRes = await api.login(email, password);
+      const authRes = await api.login(email, password, persistSession);
       setUser(authRes.user);
       return authRes.user;
     } finally {

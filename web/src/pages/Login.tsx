@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Apple, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { Button } from '../components/common/Button';
@@ -14,6 +14,7 @@ export const Login: React.FC = () => {
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [focused, setFocused] = useState<'email' | 'password' | null>(null);
@@ -29,7 +30,7 @@ export const Login: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      const user = await login(validation.data.email, validation.data.password);
+      const user = await login(validation.data.email, validation.data.password, rememberMe);
       success('Welcome back', 'Your NetMedika session is ready.');
       const nextPath = user.role === 'admin'
         ? (requestedPath === '/admin' || requestedPath?.startsWith('/admin/') ? requestedPath : '/admin/dashboard')
@@ -63,13 +64,8 @@ export const Login: React.FC = () => {
 
           <div className="mb-8">
             <h2 className="text-[26px] font-semibold tracking-tight text-slate-900">Sign in</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Welcome back. Pick up where your NetMedika care journey left off.</p>
           </div>
-
-          <div className="netmedika-login__social-row">
-            <button type="button" className="netmedika-login__social-button" onClick={() => error('Google sign-in unavailable', 'Google sign-in is not configured for the administrator portal.')}><GoogleWordmark /></button>
-            <button type="button" className="netmedika-login__social-button" onClick={() => error('Apple sign-in unavailable', 'Apple sign-in is not configured for the administrator portal.')}><Apple size={18} strokeWidth={2.1}/><span>Apple</span></button>
-          </div>
-          <div className="netmedika-login__divider"><span/><span>or continue with</span><span/></div>
 
           <form onSubmit={handleSubmit} noValidate>
             <Field label="Email address" focused={focused === 'email'} icon={<Mail size={16}/>}>
@@ -83,9 +79,10 @@ export const Login: React.FC = () => {
               </div>
             </Field>
 
-            <div className="mb-4 flex justify-end">
-              <Link to="/forgot-password" className="auth-primary-link text-xs">Forgot password?</Link>
-            </div>
+            <label className="mb-4 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+              <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-[#0F766E]" />
+              Keep me logged in
+            </label>
             <Button type="submit" variant="primary" size="md" disabled={isLoading} className="netmedika-login__submit enter-btn mt-2 h-11 w-full rounded-lg bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#115E59]" rightIcon={<ArrowRight size={15}/>}>{isLoading ? 'Signing in…' : 'Sign in'}</Button>
           </form>
 
@@ -103,8 +100,4 @@ export const Login: React.FC = () => {
 
 function Field({ label, icon, focused, children }: { label: string; icon: React.ReactNode; focused: boolean; children: React.ReactNode }) {
   return <div className="netmedika-login__field mb-6"><label className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">{label}</label><div className="flex items-start gap-3"><span className={`mt-0.5 ${focused ? 'text-[#115E59]' : 'text-slate-400'}`}>{icon}</span><div className="min-w-0 flex-1 border-b-[1.5px] transition-colors" style={{ borderColor: focused ? '#115E59' : '#DCE5E2' }}>{children}</div></div></div>;
-}
-
-function GoogleWordmark() {
-  return <span className="netmedika-login__google"><b>G</b><b>o</b><b>o</b><b>g</b><b>l</b><b>e</b></span>;
 }

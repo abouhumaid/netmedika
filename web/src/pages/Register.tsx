@@ -65,6 +65,7 @@ export const Register: React.FC = () => {
             <>
               <div className="mb-3">
                 <h2 className="text-[26px] font-semibold tracking-tight text-slate-900">Sign up</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-500">Create your account to request medicines and follow every update.</p>
               </div>
 
               <form onSubmit={handleSubmit}>

@@ -22,24 +22,36 @@ const API_BASE = `${API_ORIGIN}/api/v1`;
 class ApiClient {
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
+  private persistSession = false;
 
   constructor() {
-    this.accessToken = localStorage.getItem('netmedika_access_token');
-    this.refreshToken = localStorage.getItem('netmedika_refresh_token');
+    const storedAccess = localStorage.getItem('netmedika_access_token');
+    const storedRefresh = localStorage.getItem('netmedika_refresh_token');
+    this.persistSession = Boolean(storedAccess || storedRefresh);
+    this.accessToken = storedAccess || sessionStorage.getItem('netmedika_access_token');
+    this.refreshToken = storedRefresh || sessionStorage.getItem('netmedika_refresh_token');
   }
 
-  public setTokens(access: string, refresh: string) {
+  public setTokens(access: string, refresh: string, persistSession = this.persistSession) {
     this.accessToken = access;
     this.refreshToken = refresh;
-    localStorage.setItem('netmedika_access_token', access);
-    localStorage.setItem('netmedika_refresh_token', refresh);
+    this.persistSession = persistSession;
+    const storage = persistSession ? localStorage : sessionStorage;
+    const otherStorage = persistSession ? sessionStorage : localStorage;
+    storage.setItem('netmedika_access_token', access);
+    storage.setItem('netmedika_refresh_token', refresh);
+    otherStorage.removeItem('netmedika_access_token');
+    otherStorage.removeItem('netmedika_refresh_token');
   }
 
   public clearTokens() {
     this.accessToken = null;
     this.refreshToken = null;
+    this.persistSession = false;
     localStorage.removeItem('netmedika_access_token');
     localStorage.removeItem('netmedika_refresh_token');
+    sessionStorage.removeItem('netmedika_access_token');
+    sessionStorage.removeItem('netmedika_refresh_token');
   }
 
   public getAccessToken(): string | null {
@@ -125,12 +137,12 @@ class ApiClient {
   }
 
   // Auth Endpoints
-  public async login(email: string, password: string): Promise<AuthResponse> {
+  public async login(email: string, password: string, persistSession = false): Promise<AuthResponse> {
     const data = await this.request<AuthResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    this.setTokens(data.access_token, data.refresh_token);
+    this.setTokens(data.access_token, data.refresh_token, persistSession);
     return data;
   }
 

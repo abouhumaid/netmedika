@@ -11,7 +11,7 @@ export function CustomerShell({ title, subtitle, children }: { title: string; su
     <CustomerHeader />
     <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-8 lg:px-12">
       <CustomerBackButton />
-      <div className="mt-5"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#0F766E]">NetMedika</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1><p className="mt-2 text-sm text-slate-500">{subtitle}</p></div>
+      <div className="mt-5"><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1><p className="mt-2 text-sm text-slate-500">{subtitle}</p></div>
       <div className="mt-7">{children}</div>
     </div>
   </main>;
