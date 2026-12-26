@@ -143,15 +143,15 @@
   border: 0;
   border-radius: 0.625rem;
   background: linear-gradient(105deg, #0f766e 0%, #115e59 100%) !important;
-  color: #000024 !important;
+  color: #ffffff !important;
   font-family: inherit;
   font-weight: 700;
-  box-shadow: 0 7px 16px rgba(3, 182, 201, 0.2);
+  box-shadow: 0 7px 16px rgba(15, 118, 110, 0.2);
 }
 
 .netmedika-login__submit:hover {
   background: linear-gradient(105deg, #115e59 0%, #0f4e4a 100%) !important;
-  color: #000024 !important;
+  color: #ffffff !important;
 }
 
 .netmedika-login__demo {

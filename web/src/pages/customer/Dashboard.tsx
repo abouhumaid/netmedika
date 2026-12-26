@@ -16,6 +16,7 @@ import { api } from '../../services/api';
 import type { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { CustomerHeader } from './Header';
+import { NetMedikaLoadingScreen } from '../../components/common/LoadingSpinner';
 
 const ACTIVE_STATUSES = new Set(['pending', 'verified', 'processing']);
 
@@ -95,7 +96,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   }
 
   if (isLoading) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#F5F7F6] text-sm font-semibold text-slate-500">Loading your health hub…</div>;
+    return <NetMedikaLoadingScreen />;
   }
 
   return (
@@ -186,14 +187,15 @@ function OrderRow({ order, isLast }: { order: Order; isLast: boolean }) {
         : 'bg-amber-50 text-amber-700';
 
   return (
-    <div className={`flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5 ${isLast ? '' : 'border-b border-slate-100'}`}>
+    <Link to="/customer/orders" aria-label={`Track ${order.medication_name || 'prescription'} order ${order.order_id}`} className={`group flex flex-wrap items-center gap-3 px-4 py-4 transition-colors hover:bg-[#F3FAF7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F766E] sm:px-5 ${isLast ? '' : 'border-b border-slate-100'}`}>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F5F2] text-[#0F766E]"><PackageCheck size={19} /></span>
       <span className="min-w-[8rem] flex-1"><span className="block truncate text-xs font-extrabold text-slate-800">{order.medication_name || 'Prescription order'}</span><span className="mt-1 block text-[10px] text-slate-400">#{order.order_id} · {formatDate(order.created_at)}</span></span>
       <span className={`rounded-lg px-2.5 py-1.5 text-[9px] font-extrabold uppercase tracking-wide ${statusTone}`}>{order.status}</span>
       {order.total_amount > 0 && <span className="w-full pl-[3.25rem] text-[11px] font-bold text-slate-600 sm:w-auto sm:pl-0">{formatCurrency(order.total_amount)}</span>}
-      {isVerified && order.total_amount > 0 && <Link to="/customer/wallet" className="ml-auto inline-flex min-h-9 items-center rounded-lg bg-slate-100 px-3 text-[10px] font-extrabold text-slate-500 transition hover:bg-[#E8F5F2] hover:text-[#0F766E]">Wallet payments coming soon</Link>}
+      {isVerified && order.total_amount > 0 && <span className="ml-auto inline-flex min-h-9 items-center rounded-lg bg-slate-100 px-3 text-[10px] font-extrabold text-slate-500">Wallet payments coming soon</span>}
       {isVerified && order.total_amount <= 0 && <span className="ml-auto text-[10px] font-semibold text-slate-400">Awaiting price</span>}
-    </div>
+      <ArrowRight size={15} aria-hidden="true" className="ml-auto shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#0F766E]" />
+    </Link>
   );
 }
 

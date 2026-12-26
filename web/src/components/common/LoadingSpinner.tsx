@@ -12,8 +12,8 @@ export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: s
   };
   return (
     <span className={cn('relative inline-flex shrink-0 items-center justify-center', sizes[size], className)} role="status" aria-label="Loading">
-      <span className="absolute inset-0 animate-spin rounded-full border-2 border-teal-100 border-t-teal-700" />
-      <img src="/netmedika-spinner-mark.png" alt="" className="relative z-10 h-3/5 w-3/5 object-contain" />
+      <span className="absolute inset-0 animate-spin rounded-full border-2 border-[#D7ECE7] border-t-[#0F766E]" />
+      <img src="/netmedika-spinner-mark.png" alt="" className="brand-logo-green relative z-10 h-3/5 w-3/5 object-contain" />
     </span>
   );
 };
@@ -41,6 +41,21 @@ export const PageLoadingState: React.FC<{ message?: string }> = ({
     </div>
   );
 };
+
+export const NetMedikaLoadingScreen: React.FC<{ message?: string }> = ({
+  message = 'Getting your medicine hub ready',
+}) => (
+  <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#F0FAF7] via-white to-[#E8F5F2] px-6 text-center" role="status" aria-live="polite">
+    <div className="relative flex h-24 w-24 items-center justify-center rounded-[28px] border border-[#D7ECE7] bg-white shadow-[0_18px_45px_rgba(15,118,110,.12)]">
+      <span className="absolute inset-1.5 animate-spin rounded-[23px] border-2 border-transparent border-t-[#0F766E]" />
+      <img src="/netmedika-spinner-mark.png" alt="" className="brand-logo-green h-12 w-12 object-contain" />
+    </div>
+    <p className="mt-6 text-sm font-extrabold tracking-tight text-[#115E59]">{message}</p>
+    <span className="mt-3 h-1 w-20 overflow-hidden rounded-full bg-[#D7ECE7]">
+      <span className="block h-full w-1/2 animate-pulse rounded-full bg-[#0F766E]" />
+    </span>
+  </div>
+);
 
 export const TableSkeleton: React.FC<{ rows?: number; columns?: number }> = ({
   rows = 5,

@@ -5,7 +5,9 @@ import {
   ArrowRight,
   ClipboardCheck,
   HeartPulse,
+  Menu,
   PackageCheck,
+  X,
 } from 'lucide-react';
 
 const SERVICES = [
@@ -41,6 +43,7 @@ const HERO_HEADLINE = 'Care that moves with you.';
 
 export const Landing: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const sections = NAV_LINKS.map(({ id }) => document.getElementById(id)).filter(
@@ -65,6 +68,7 @@ export const Landing: React.FC = () => {
       key={id}
       href={`#${id}`}
       aria-current={activeSection === id ? 'location' : undefined}
+      onClick={() => setMobileMenuOpen(false)}
       className="landing-nav-link shrink-0"
     >
       {label}
@@ -78,16 +82,21 @@ export const Landing: React.FC = () => {
         <a href="#home" aria-label="NetMedika home" className="flex shrink-0 items-center">
           <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-10 w-auto object-contain sm:h-12" />
         </a>
-        <nav aria-label="Main navigation" className="hidden items-center gap-5 text-[13px] font-bold text-slate-700 lg:flex xl:gap-8">
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 text-[12px] font-bold uppercase tracking-[0.12em] text-slate-700 lg:flex xl:gap-8">
           {renderNavLinks()}
         </nav>
+        <div className="flex items-center gap-2">
         <Link to="/login" className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white sm:px-5 sm:text-sm">
           Login <ArrowRight size={15} />
         </Link>
+        <button type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="landing-mobile-navigation" onClick={() => setMobileMenuOpen((open) => !open)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 lg:hidden">
+          {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
+        </div>
       </div>
-      <nav aria-label="Main navigation" className="flex items-center justify-center gap-5 overflow-x-auto border-t border-slate-100 px-4 py-2.5 text-[11px] font-bold text-slate-700 lg:hidden">
+      {mobileMenuOpen && <nav id="landing-mobile-navigation" aria-label="Mobile main navigation" className="grid gap-1 border-t border-slate-100 bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-700 lg:hidden">
         {renderNavLinks()}
-      </nav>
+      </nav>}
     </header>
 
     <section id="home" className="relative isolate overflow-hidden bg-[#000024] text-white">
@@ -145,9 +154,9 @@ export const Landing: React.FC = () => {
         <div className="max-w-2xl">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#0F766E]">Healthcare at your fingertips</p>
           <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#000024] sm:text-4xl lg:text-[42px]">NetMedika &ndash; Your Trusted Partner in Online Medicine Ordering</h2>
-          <p className="mt-6 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">NetMedika is a modern digital healthcare platform designed to make accessing medicines and healthcare essentials easier, faster, and more convenient. Through our user-friendly mobile application, customers can explore available medicines, place orders, and enjoy a seamless online medicine ordering experience from the comfort of their homes.</p>
-          <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">Our mission is to simplify access to healthcare products by connecting customers with convenient, reliable, and accessible medicine ordering services through technology.</p>
-          <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">With NetMedika, we are building a smarter healthcare experience where convenience, accessibility, and customer satisfaction come together.</p>
+          <p className="mt-6 text-justify text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">NetMedika is a modern digital healthcare platform designed to make accessing medicines and healthcare essentials easier, faster, and more convenient. Through our user-friendly mobile application, customers can explore available medicines, place orders, and enjoy a seamless online medicine ordering experience from the comfort of their homes.</p>
+          <p className="mt-4 text-justify text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">Our mission is to simplify access to healthcare products by connecting customers with convenient, reliable, and accessible medicine ordering services through technology.</p>
+          <p className="mt-4 text-justify text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">With NetMedika, we are building a smarter healthcare experience where convenience, accessibility, and customer satisfaction come together.</p>
           <p className="mt-6 border-l-2 border-[#0F766E] pl-4 text-base font-extrabold text-[#115E59] sm:text-lg">NetMedika &ndash; Healthcare at Your Fingertips.</p>
         </div>
       </div>

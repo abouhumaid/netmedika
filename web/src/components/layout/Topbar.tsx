@@ -60,7 +60,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
           <Bell className="h-5 w-5" />
           {unreadNotifications > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>}
         </button>
-        {onRefresh && <button type="button" onClick={onRefresh} disabled={isRefreshing} title="Refresh current data" className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"><RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin text-teal-600' : ''}`}/></button>}
+        {onRefresh && <button type="button" onClick={onRefresh} disabled={isRefreshing} title="Refresh current data" className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"><RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin text-teal-700' : ''}`}/></button>}
         <div className="relative" ref={menuRef}>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Open administrator menu" className="flex items-center gap-2 rounded-xl p-1.5 transition-colors hover:bg-slate-100">
             <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-teal-100 text-sm font-bold text-teal-800">{user?.profile_picture ? <img src={user.profile_picture} alt={user.username} className="h-full w-full object-cover"/> : (user?.username?.[0] || 'A').toUpperCase()}</span>

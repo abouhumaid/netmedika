@@ -2,10 +2,11 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { CustomerBackButton } from './BackButton';
 import { CustomerHeader } from './Header';
+import { NetMedikaLoadingScreen } from '../../components/common/LoadingSpinner';
 
 export function CustomerShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   const { isLoading } = useAuth();
-  if (isLoading) return <div className="flex min-h-screen items-center justify-center bg-[#F5F7F6] text-sm font-semibold text-slate-500">Loading your health hub…</div>;
+  if (isLoading) return <NetMedikaLoadingScreen />;
   return <main className="min-h-screen bg-gradient-to-br from-[#EAF9FB] via-[#F8FAFB] to-[#ECF7F3] text-[#172321]">
     <CustomerHeader />
     <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-8 lg:px-12">
