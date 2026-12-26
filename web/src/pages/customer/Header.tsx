@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   ClipboardList,
-  LayoutDashboard,
   LogOut,
   Menu,
   Plus,
@@ -17,7 +16,6 @@ import { useAuth } from '../../context/AuthContext';
 import { resolveMediaUrl } from '../../utils/formatters';
 
 const navItems = [
-  { label: 'Dashboard', to: '/customer/dashboard', icon: LayoutDashboard },
   { label: 'New order', to: '/customer/orders/new', icon: Plus },
   { label: 'Track orders', to: '/customer/orders', icon: ClipboardList },
   { label: 'Wallet · Coming soon', to: '/customer/wallet', icon: WalletCards },
@@ -85,8 +83,8 @@ export function CustomerHeader({ preview = false, refreshing = false, onRefresh 
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {navItems.slice(0, 4).map((item) => (
-            <Link key={item.to} to={item.to} className={linkClass(item.to)}>{item.label}</Link>
+          {navItems.slice(0, 3).map((item) => (
+            <Link key={item.to} to={item.to} className={`${linkClass(item.to)} uppercase tracking-wide`}>{item.label}</Link>
           ))}
         </nav>
 

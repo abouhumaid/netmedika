@@ -18,7 +18,7 @@ export const Login: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [focused, setFocused] = useState<'email' | 'password' | null>(null);
 
-  const from = (location.state as any)?.from?.pathname || '/';
+  const requestedPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -31,11 +31,9 @@ export const Login: React.FC = () => {
     try {
       const user = await login(validation.data.email, validation.data.password);
       success('Welcome back', 'Your NetMedika session is ready.');
-      const nextPath = user.role === 'customer'
-        ? (from.startsWith('/customer/') ? from : '/customer/dashboard')
-        : (from.startsWith('/admin/') || from === '/admin'
-          ? from
-          : '/admin');
+      const nextPath = user.role === 'admin'
+        ? (requestedPath === '/admin' || requestedPath?.startsWith('/admin/') ? requestedPath : '/admin')
+        : (requestedPath?.startsWith('/customer/') ? requestedPath : '/customer/dashboard');
       navigate(nextPath, { replace: true });
     } catch (err) {
       error('Unable to sign in', err instanceof Error ? err.message : 'Check your credentials and try again.');

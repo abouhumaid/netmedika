@@ -10,6 +10,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { Button } from '../../components/common/Button';
+import { QuantityStepper } from '../../components/customer/QuantityStepper';
+import { MAX_PENDING_ORDERS } from '../../constants/orderLimits';
 import { api } from '../../services/api';
 import type { Order } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -32,7 +34,8 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   const [medicineName, setMedicineName] = useState('');
   const [dosageForm, setDosageForm] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState(user?.address || '');
-  const [quantity, setQuantity] = useState('1');
+  const [quantity, setQuantity] = useState(1);
+  const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [prescriptionFile, setPrescriptionFile] = useState<File | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
 
@@ -41,6 +44,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
     try {
       const orderResult = await api.getMyOrders(0, 20);
       setOrders(orderResult.orders || []);
+      setPendingOrderCount(orderResult.pending_orders ?? (orderResult.orders || []).filter((order) => order.status === 'pending').length);
     } catch (err) {
       error('Could not load your orders', err instanceof Error ? err.message : 'Please try again.');
     } finally {
@@ -59,6 +63,10 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
 
   async function handleCreateOrder(event: React.FormEvent) {
     event.preventDefault();
+    if (pendingOrderCount >= MAX_PENDING_ORDERS) {
+      error('Pending order limit reached', `You can have up to ${MAX_PENDING_ORDERS} orders awaiting review. Try again after one is approved or rejected.`);
+      return;
+    }
     if (!medicineName.trim() && !prescriptionFile) {
       error('Add medicine details', 'Enter a medicine name or attach a prescription image.');
       return;
@@ -68,13 +76,14 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
       await api.createOrder({
         medicine_name: medicineName.trim() || undefined,
         dosage_form: dosageForm.trim() || undefined,
-        quantity: Math.max(1, Number(quantity) || 1),
+        quantity,
         delivery_address: deliveryAddress.trim() || undefined,
         uploaded_image: prescriptionFile,
       });
       success('Order request sent', 'Your pharmacy will review the request and update you here.');
       setMedicineName('');
       setDosageForm('');
+      setQuantity(1);
       setPrescriptionFile(null);
       setIsOrderOpen(false);
       await refresh();
@@ -128,6 +137,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
               <div><h2 className="mt-1 text-xl font-extrabold">Recent orders</h2></div>
               <Link to="/customer/orders" className="inline-flex items-center gap-1 text-xs font-bold text-[#0F766E] hover:text-[#115E59]">Track all <ArrowRight size={14} /></Link>
             </div>
+            {pendingOrderCount >= MAX_PENDING_ORDERS && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-5 text-amber-800">You have {pendingOrderCount} orders awaiting review. New orders are paused until one is approved or rejected.</p>}
             <div className="overflow-hidden rounded-[22px] border border-slate-100 bg-white shadow-sm">
               {recentOrders.length ? recentOrders.map((order, index) => (
                 <OrderRow key={order.order_id} order={order} isLast={index === recentOrders.length - 1} />
@@ -136,7 +146,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F5F2] text-[#0F766E]"><PackageCheck size={22} /></span>
                   <h3 className="mt-3 text-sm font-extrabold">Your orders will show here</h3>
                   <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">Send a medicine request or prescription to get started.</p>
-                  <button type="button" onClick={() => setIsOrderOpen(true)} className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F766E]">Create your first order <ArrowRight size={14} /></button>
+                  <button type="button" onClick={() => setIsOrderOpen(true)} disabled={pendingOrderCount >= MAX_PENDING_ORDERS} className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50">Create your first order <ArrowRight size={14} /></button>
                 </div>
               )}
             </div>
@@ -145,14 +155,14 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
         </section>
       </div>
 
-      {isOrderOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000024]/45 p-4 backdrop-blur-sm" onClick={() => setIsOrderOpen(false)}>
+      {isOrderOpen && pendingOrderCount < MAX_PENDING_ORDERS && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000024]/45 p-4 backdrop-blur-sm" onClick={() => setIsOrderOpen(false)}>
         <div role="dialog" aria-modal="true" aria-labelledby="new-order-title" className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[26px] bg-white p-6 shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
           <div className="flex items-start justify-between"><div><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8F5F2] text-[#0F766E]"><PackageCheck size={21} /></span><h2 id="new-order-title" className="mt-4 text-xl font-extrabold">New medicine request</h2><p className="mt-1 text-xs text-slate-500">Your pharmacy will review the request before confirming the cost.</p></div><button type="button" aria-label="Close" onClick={() => setIsOrderOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={18} /></button></div>
           <form onSubmit={handleCreateOrder} className="mt-6 space-y-4">
             <FormField id="medicine-name" label="Medicine name"><input id="medicine-name" value={medicineName} onChange={(event) => setMedicineName(event.target.value)} placeholder="Enter medicine name" className="customer-input" /></FormField>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField id="dosage-form" label="Dosage form"><input id="dosage-form" value={dosageForm} onChange={(event) => setDosageForm(event.target.value)} placeholder="Tablet, syrup…" className="customer-input" /></FormField>
-              <FormField id="order-quantity" label="Quantity"><input id="order-quantity" type="number" min="1" max="99" value={quantity} onChange={(event) => setQuantity(event.target.value)} className="customer-input" /></FormField>
+              <div><span className="mb-1.5 block text-[11px] font-bold text-slate-600">Quantity</span><QuantityStepper value={quantity} onChange={setQuantity} /></div>
             </div>
             <FormField id="delivery-address" label="Delivery address"><textarea id="delivery-address" rows={2} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Where should we deliver?" className="customer-input resize-y" /></FormField>
             <FormField id="prescription-file" label="Prescription image (optional)"><input id="prescription-file" type="file" accept="image/*" onChange={(event) => setPrescriptionFile(event.target.files?.[0] || null)} className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-[#E8F5F2] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#0F766E]" /></FormField>

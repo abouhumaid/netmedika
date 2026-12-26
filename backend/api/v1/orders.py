@@ -134,6 +134,7 @@ async def get_my_orders(
     return {
         "user_id": current_user.id,
         "total_orders": total,
+        "pending_orders": await _order_service.count_pending_for_user(db, current_user.id),
         "orders": await _order_summaries(orders),
     }
 

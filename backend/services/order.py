@@ -18,6 +18,7 @@ from backend.services.base import BaseService
 from backend.services.file_upload import FileUploadService
 
 logger = logging.getLogger(__name__)
+MAX_PENDING_ORDERS = 7
 
 
 class OrderService(BaseService[Order]):
@@ -46,6 +47,25 @@ class OrderService(BaseService[Order]):
             quantity=quantity,
             delivery_address=delivery_address,
         )
+
+        # Serialize order creation for the same customer so concurrent requests
+        # cannot both pass the pending-order limit.
+        await db.execute(
+            select(User.id).where(User.id == current_user.id).with_for_update()
+        )
+        pending_count = await self.count(
+            db,
+            user_id=current_user.id,
+            status=OrderStatus.PENDING,
+        )
+        if pending_count >= MAX_PENDING_ORDERS:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"You already have {MAX_PENDING_ORDERS} orders awaiting review. "
+                    "You can submit another order after one is approved or rejected."
+                ),
+            )
 
         image_path: str | None = None
         try:
@@ -105,6 +125,9 @@ class OrderService(BaseService[Order]):
         )
         total = total_result.scalar_one()
         return orders, total
+
+    async def count_pending_for_user(self, db: AsyncSession, user_id: int) -> int:
+        return await self.count(db, user_id=user_id, status=OrderStatus.PENDING)
 
     async def list_all_admin(
         self,

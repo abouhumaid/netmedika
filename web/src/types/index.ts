@@ -100,6 +100,7 @@ export interface WalletSummary {
 export interface UserOrdersResponse {
   user_id: number;
   total_orders: number;
+  pending_orders?: number;
   orders: Order[];
 }
 

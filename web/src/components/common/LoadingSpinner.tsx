@@ -1,5 +1,4 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string }> = ({
@@ -7,11 +6,16 @@ export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: s
   className,
 }) => {
   const sizes = {
-    sm: 'w-4 h-4',
-    md: 'w-6 h-6',
-    lg: 'w-10 h-10',
+    sm: 'h-5 w-5',
+    md: 'h-7 w-7',
+    lg: 'h-12 w-12',
   };
-  return <Loader2 className={cn('animate-spin text-pharmacy-600', sizes[size], className)} />;
+  return (
+    <span className={cn('relative inline-flex shrink-0 items-center justify-center', sizes[size], className)} role="status" aria-label="Loading">
+      <span className="absolute inset-0 animate-spin rounded-full border-2 border-teal-100 border-t-teal-700" />
+      <img src="/netmedika-spinner-mark.png" alt="" className="relative z-10 h-3/5 w-3/5 object-contain" />
+    </span>
+  );
 };
 
 export const AuthLoadingOverlay: React.FC = () => (
