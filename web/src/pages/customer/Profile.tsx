@@ -28,7 +28,7 @@ export function CustomerProfilePage() {
     finally { setSaving(false); }
   }
   return <CustomerShell title="Your profile" subtitle="Manage the details used for your NetMedika account and deliveries.">
-    <form onSubmit={save} className="max-w-2xl rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+    <form onSubmit={save} className="w-full rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
       <label className="mb-5 block"><span className="mb-2 block text-xs font-bold text-slate-700">Full name</span><input required value={username} onChange={(event) => setUsername(event.target.value)} className="customer-input w-full" /></label>
       <label className="mb-5 block"><span className="mb-2 block text-xs font-bold text-slate-700">Email address</span><input disabled value={user?.email || ''} className="customer-input w-full bg-slate-50 text-slate-500" /></label>
       <label className="mb-5 block"><span className="mb-2 block text-xs font-bold text-slate-700">Phone number</span><input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Add a phone number" className="customer-input w-full" /></label>

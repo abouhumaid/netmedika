@@ -271,7 +271,11 @@ class OrderService(BaseService[Order]):
         return order
 
     async def update_billing(self, db: AsyncSession, order_id: str, total_amount: float) -> Order:
-        result = await db.execute(select(Order).where(Order.order_id == order_id))
+        result = await db.execute(
+            select(Order)
+            .options(selectinload(Order.owner))
+            .where(Order.order_id == order_id)
+        )
         order = result.scalar_one_or_none()
         if not order:
             raise HTTPException(status_code=404, detail="Order not found.")

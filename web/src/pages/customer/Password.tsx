@@ -29,7 +29,7 @@ export function CustomerChangePasswordPage() {
     { id: 'confirm-password', label: 'Confirm new password', value: confirmPassword, setValue: setConfirmPassword },
   ];
   return <CustomerShell title="Change password" subtitle="Keep your NetMedika account secure with a strong password.">
-    <form onSubmit={changePassword} className="max-w-xl rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+    <form onSubmit={changePassword} className="w-full rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
       {passwordFields.map(({ id, label, value, setValue }) => <label key={id} className="mb-5 block"><span className="mb-2 block text-xs font-bold text-slate-700">{label}</span><input id={id} type="password" autoComplete={id === 'current-password' ? 'current-password' : 'new-password'} required value={value} onChange={(event) => setValue(event.target.value)} className="customer-input w-full" /></label>)}
       <button disabled={saving} className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-xs font-extrabold text-white transition hover:bg-[#115E59] disabled:opacity-60">{saving && <LoadingSpinner size="sm" />}{saving ? 'Updating…' : 'Update password'}</button>
     </form>

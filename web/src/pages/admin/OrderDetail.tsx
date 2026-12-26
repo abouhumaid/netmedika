@@ -121,61 +121,6 @@ export const OrderDetail: React.FC = () => {
         <AnimatedBackButton to="/admin/orders">Back</AnimatedBackButton>
       </div>
 
-      {/* Main Order Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">
-              {order.order_id}
-            </span>
-            <OrderStatusBadge status={order.status} size="md" />
-          </div>
-          <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5" /> Placed: {formatDate(order.created_at)}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> Updated: {formatDate(order.updated_at)}
-            </span>
-          </div>
-        </div>
-
-        {/* Primary Action Buttons */}
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          {order.status === 'pending' && (
-            <Button
-              size="md"
-              variant="primary"
-              className="w-full md:w-auto"
-              onClick={() => setIsReviewOpen(true)}
-            >
-              Review Prescription
-            </Button>
-          )}
-
-          {order.status === 'processing' && (
-            <Button
-              size="md"
-              variant="success"
-              className="w-full md:w-auto"
-              leftIcon={<CreditCard className="w-4 h-4" />}
-              onClick={handleConfirmPayment}
-            >
-              Confirm Payment Receipt
-            </Button>
-          )}
-
-          <Button
-            size="md"
-            variant="secondary"
-            className="w-full md:w-auto"
-            onClick={() => setIsStatusOpen(true)}
-          >
-            Change Status
-          </Button>
-        </div>
-      </div>
-
       {/* Rejection Alert Banner (if rejected) */}
       {isRejected && (
         <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex items-start gap-3.5 text-rose-900">
@@ -203,7 +148,25 @@ export const OrderDetail: React.FC = () => {
         {/* Left Column: Medication, Address & Prescription Image */}
         <div className="space-y-6">
           {/* Medication Specs */}
-          <Card title="Prescription & Medication Information">
+          <Card title="Order Details">
+            <div className="mb-5 flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-mono text-xl font-extrabold text-slate-900">{order.order_id}</span>
+                  <OrderStatusBadge status={order.status} size="md" />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />Placed: {formatDate(order.created_at)}</span>
+                  <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />Updated: {formatDate(order.updated_at)}</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {order.status === 'pending' && <Button size="md" variant="primary" onClick={() => setIsReviewOpen(true)}>Review Prescription</Button>}
+                {order.status === 'processing' && <Button size="md" variant="success" leftIcon={<CreditCard className="h-4 w-4" />} onClick={handleConfirmPayment}>Confirm Payment Receipt</Button>}
+                <Button size="md" variant="secondary" onClick={() => setIsStatusOpen(true)}>Change Status</Button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 border-b border-slate-100">
               <div>
                 <span className="text-xs text-slate-400 font-medium">Medication</span>
@@ -268,14 +231,6 @@ export const OrderDetail: React.FC = () => {
               )}
             </div>
 
-            {order.status === 'processing' && (
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <Button size="md" variant="success" className="w-full sm:w-auto" onClick={handleConfirmPayment}>
-                  Confirm Payment Receipt
-                </Button>
-                <p className="mt-1.5 text-[11px] text-slate-500">Marks status as PAID after pharmacy bank reconciliation.</p>
-              </div>
-            )}
           </Card>
 
           {/* Prescription Document Preview Card */}

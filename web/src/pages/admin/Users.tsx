@@ -111,7 +111,7 @@ export const UsersPage: React.FC = () => {
     try {
       const response = await api.createAdminUser({ username: adminUsername.trim(), email: adminEmail.trim(), password: adminPassword });
       setUsers((current) => [...current, response.user]);
-      success('Admin Created', `Login credentials were emailed to ${response.user.email}.`);
+      success('Admin Created', `The account for ${response.user.email} is ready to use.`);
       setAdminUsername('');
       setAdminEmail('');
       setAdminPassword('');

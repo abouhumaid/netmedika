@@ -28,7 +28,7 @@ from backend.schema.user import (
     UpdateUserStatusRequest,
     UserResponse,
 )
-from backend.services.email import is_email_configured, send_admin_credentials, send_password_reset_email
+from backend.services.email import is_email_configured, send_password_reset_email
 from backend.services.file_upload import FileUploadService
 from backend.services.user import UserService
 
@@ -177,9 +177,6 @@ async def create_admin_user(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_admin),
 ) -> dict:
-    if not is_email_configured():
-        raise HTTPException(status_code=503, detail="Admin email delivery is not configured")
-
     password = request.password
     try:
         user = await _user_service.prepare_admin(
@@ -188,7 +185,6 @@ async def create_admin_user(
             email=str(request.email),
             password=password,
         )
-        await send_admin_credentials(user.email, user.username, password)
         await db.commit()
         await db.refresh(user)
     except HTTPException:
@@ -196,11 +192,11 @@ async def create_admin_user(
         raise
     except Exception:
         await db.rollback()
-        logger.exception("Admin creation or credential email failed")
-        raise HTTPException(status_code=502, detail="Could not send admin credentials; no account was created") from None
+        logger.exception("Admin account creation failed")
+        raise HTTPException(status_code=500, detail="Could not create admin account") from None
 
     return {
-        "message": "Admin account created and credentials emailed",
+        "message": "Admin account created",
         "user": await _user_summary(user),
     }
 
