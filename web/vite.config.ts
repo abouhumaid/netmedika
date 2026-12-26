@@ -3,9 +3,27 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
 
+const cleanZodAnnotationDocs = {
+  name: 'clean-zod-annotation-doc-comments',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    const normalizedId = id.split('?')[0].replace(/\\/g, '/');
+    if (
+      !normalizedId.endsWith('/node_modules/zod/v4/core/regexes.js') &&
+      !normalizedId.endsWith('/node_modules/zod/v4/core/util.js')
+    ) {
+      return null;
+    }
+
+    return code
+      .replace('a `@__PURE__` call', 'a pure-annotated call')
+      .replace('a `@__PURE__` IIFE', 'a pure-annotated IIFE');
+  },
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [cleanZodAnnotationDocs, react()],
   css: {
     postcss: {
       plugins: [

@@ -26,7 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
       badge: null,
     },
     {
-      name: 'Orders & Prescriptions',
+      name: 'Orders',
       path: '/admin/orders',
       icon: ClipboardList,
       badge: pendingCount > 0 ? pendingCount : null,

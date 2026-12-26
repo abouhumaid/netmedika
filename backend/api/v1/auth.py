@@ -52,16 +52,6 @@ async def _user_summary(user: User) -> dict:
     return _user_summary_data(user, profile_picture)
 
 
-async def _user_summaries(users: list[User]) -> list[dict]:
-    profile_pictures = await _file_upload.resolve_image_urls(
-        [user.profile_picture for user in users]
-    )
-    return [
-        _user_summary_data(user, picture)
-        for user, picture in zip(users, profile_pictures)
-    ]
-
-
 def _user_summary_data(user: User, profile_picture: str | None) -> dict:
     return {
         "id": user.id,
@@ -70,6 +60,7 @@ def _user_summary_data(user: User, profile_picture: str | None) -> dict:
         "role": user.role.value if hasattr(user.role, "value") else user.role,
         "profile_picture": profile_picture,
         "address": user.address,
+        "phone_number": user.phone_number,
         "is_active": user.is_active,
     }
 
@@ -175,7 +166,10 @@ async def list_users(
     _: User = Depends(require_admin),
 ) -> dict:
     users = await _user_service.list_all(db)
-    return {"users": await _user_summaries(users)}
+    # Keep this list response independent of remote image storage. The admin
+    # table uses account details and initials, so resolving image URLs here
+    # only adds latency and can prevent the full user list from loading.
+    return {"users": [_user_summary_data(user, None) for user in users]}
 
 
 @router.post("/users/admin", status_code=201, response_model=dict)

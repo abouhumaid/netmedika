@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, KeyRound, LogOut, Menu, UserRound, RefreshCw } from 'lucide-react';
+import { Bell, KeyRound, LogOut, Menu, UserRound, RefreshCw } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -51,7 +51,6 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
         <button type="button" onClick={onToggleSidebar} aria-label="Toggle navigation" className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden"><Menu className="h-5 w-5"/></button>
         <label className="flex w-full min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-400 focus-within:border-teal-500 focus-within:bg-white sm:gap-2.5 sm:px-3.5">
           <input aria-label="Search dashboard" placeholder="Search..." className="w-full min-w-0 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400 sm:text-sm sm:placeholder:text-transparent md:placeholder:text-slate-400" />
-          <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-400 md:inline">⌘ K</kbd>
         </label>
       </div>
 
@@ -64,7 +63,6 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
         <div className="relative" ref={menuRef}>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Open administrator menu" className="flex items-center gap-2 rounded-xl p-1.5 transition-colors hover:bg-slate-100">
             <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-teal-100 text-sm font-bold text-teal-800">{user?.profile_picture ? <img src={user.profile_picture} alt={user.username} className="h-full w-full object-cover"/> : (user?.username?.[0] || 'A').toUpperCase()}</span>
-            <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" />
           </button>
           {menuOpen && <div role="menu" className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
             <div className="border-b border-slate-100 px-3.5 py-2.5"><p className="truncate text-sm font-semibold text-slate-800">{user?.username || 'Admin'}</p><p className="truncate text-xs text-slate-500">{user?.email}</p></div>

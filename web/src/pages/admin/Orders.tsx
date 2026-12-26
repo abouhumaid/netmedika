@@ -2,8 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Search,
-  PlusCircle,
-  FileText,
   RefreshCw,
   Filter,
   ArrowDown,
@@ -14,12 +12,10 @@ import { Button } from '../../components/common/Button';
 import { OrderStatusBadge } from '../../components/common/Badge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageLoadingState } from '../../components/common/LoadingSpinner';
-import { PrescriptionViewerModal } from '../../components/orders/PrescriptionViewerModal';
-import { CreateOrderModal } from '../../components/orders/CreateOrderModal';
 import { api } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 import type { Order } from '../../types';
-import { formatCurrency, formatDate, truncateText } from '../../utils/formatters';
+import { formatCurrency, formatDate } from '../../utils/formatters';
 
 const STATUS_OPTIONS: { label: string; value: string }[] = [
   { label: 'All Orders', value: 'all' },
@@ -49,11 +45,6 @@ export const Orders: React.FC = () => {
   const [searchInput, setSearchInput] = useState(currentSearch);
   const [sortBy, setSortBy] = useState<'order_id' | 'user_name' | 'medication_name' | 'total_amount' | 'status' | 'created_at'>('created_at');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-
-  // Modals
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const fetchOrders = useCallback(async () => {
     setIsLoading(true);
@@ -129,7 +120,7 @@ export const Orders: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Header & New Order Button */}
+      {/* Orders header and refresh */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight">Prescription Orders</h2>
@@ -138,24 +129,9 @@ export const Orders: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <Button
-            size="md"
-            variant="primary"
-            leftIcon={<PlusCircle className="w-4 h-4" />}
-            onClick={() => setIsCreateOpen(true)}
-          >
-            Create Order
-          </Button>
-          <Button
-            size="md"
-            variant="secondary"
-            onClick={fetchOrders}
-            title="Reload orders"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </Button>
-        </div>
+        <Button size="sm" variant="secondary" onClick={() => void fetchOrders()} title="Refresh orders" aria-label="Refresh orders" leftIcon={<RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />}>
+          Refresh
+        </Button>
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -211,16 +187,14 @@ export const Orders: React.FC = () => {
       ) : (
         <div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] border-collapse text-left">
+            <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <SortableHeader label="Order ID" active={sortBy === 'order_id'} direction={sortDirection} onClick={() => toggleSort('order_id')} />
                   <SortableHeader label="Patient" active={sortBy === 'user_name'} direction={sortDirection} onClick={() => toggleSort('user_name')} />
                   <SortableHeader label="Medication" active={sortBy === 'medication_name'} direction={sortDirection} onClick={() => toggleSort('medication_name')} />
-                  <th className="px-6 py-4">Prescription</th>
                   <SortableHeader label="Amount" active={sortBy === 'total_amount'} direction={sortDirection} onClick={() => toggleSort('total_amount')} />
                   <SortableHeader label="Status" active={sortBy === 'status'} direction={sortDirection} onClick={() => toggleSort('status')} />
-                  <th className="px-6 py-4">Address</th>
                   <SortableHeader label="Date" active={sortBy === 'created_at'} direction={sortDirection} onClick={() => toggleSort('created_at')} />
                 </tr>
               </thead>
@@ -253,29 +227,6 @@ export const Orders: React.FC = () => {
                       </div>
                     </td>
 
-                    <td
-                      className="py-4 px-5"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (order.prescription_image) {
-                          setSelectedOrder(order);
-                          setIsViewerOpen(true);
-                        }
-                      }}
-                    >
-                      {order.prescription_image ? (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold hover:bg-teal-100 transition-colors shadow-2xs"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>View Doc</span>
-                        </button>
-                      ) : (
-                        <span className="text-xs text-slate-400 italic">No image</span>
-                      )}
-                    </td>
-
                     <td className="py-4 px-5 whitespace-nowrap">
                       <div className="font-bold text-slate-900">
                         {formatCurrency(order.total_amount)}
@@ -289,12 +240,6 @@ export const Orders: React.FC = () => {
 
                     <td className="py-4 px-5 whitespace-nowrap">
                       <OrderStatusBadge status={order.status} size="sm" />
-                    </td>
-
-                    <td className="py-4 px-5 text-xs text-slate-600 max-w-[180px]">
-                      <span title={order.delivery_address || 'None'}>
-                        {truncateText(order.delivery_address, 30)}
-                      </span>
                     </td>
 
                     <td className="py-4 px-5 text-xs text-slate-500 whitespace-nowrap">
@@ -337,22 +282,6 @@ export const Orders: React.FC = () => {
       )}
       </section>
 
-      {/* Prescription Image Viewer */}
-      <PrescriptionViewerModal
-        isOpen={isViewerOpen}
-        onClose={() => setIsViewerOpen(false)}
-        imageUrl={selectedOrder?.prescription_image}
-        orderId={selectedOrder?.order_id}
-        medicationName={selectedOrder?.medication_name}
-        patientName={selectedOrder?.user_name}
-      />
-
-      {/* Create Order Modal */}
-      <CreateOrderModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onSuccess={fetchOrders}
-      />
     </div>
   );
 };

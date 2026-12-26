@@ -10,7 +10,6 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { Button } from '../../components/common/Button';
-import { QuantityStepper } from '../../components/customer/QuantityStepper';
 import { MAX_PENDING_ORDERS } from '../../constants/orderLimits';
 import { api } from '../../services/api';
 import type { Order } from '../../types';
@@ -35,7 +34,7 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
   const [medicineName, setMedicineName] = useState('');
   const [dosageForm, setDosageForm] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState(user?.address || '');
-  const [quantity, setQuantity] = useState(1);
+  const quantity = 1;
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [prescriptionFile, setPrescriptionFile] = useState<File | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
@@ -84,7 +83,6 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
       success('Order request sent', 'Your pharmacy will review the request and update you here.');
       setMedicineName('');
       setDosageForm('');
-      setQuantity(1);
       setPrescriptionFile(null);
       setIsOrderOpen(false);
       await refresh();
@@ -161,9 +159,8 @@ export const CustomerDashboard: React.FC<{ preview?: boolean }> = ({ preview = f
           <div className="flex items-start justify-between"><div><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8F5F2] text-[#0F766E]"><PackageCheck size={21} /></span><h2 id="new-order-title" className="mt-4 text-xl font-extrabold">New medicine request</h2><p className="mt-1 text-xs text-slate-500">Your pharmacy will review the request before confirming the cost.</p></div><button type="button" aria-label="Close" onClick={() => setIsOrderOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={18} /></button></div>
           <form onSubmit={handleCreateOrder} className="mt-6 space-y-4">
             <FormField id="medicine-name" label="Medicine name"><input id="medicine-name" value={medicineName} onChange={(event) => setMedicineName(event.target.value)} placeholder="Enter medicine name" className="customer-input" /></FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <FormField id="dosage-form" label="Dosage form"><input id="dosage-form" value={dosageForm} onChange={(event) => setDosageForm(event.target.value)} placeholder="Tablet, syrup…" className="customer-input" /></FormField>
-              <div><span className="mb-1.5 block text-[11px] font-bold text-slate-600">Quantity</span><QuantityStepper value={quantity} onChange={setQuantity} /></div>
             </div>
             <FormField id="delivery-address" label="Delivery address"><textarea id="delivery-address" rows={2} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Where should we deliver?" className="customer-input resize-y" /></FormField>
             <FormField id="prescription-file" label="Prescription image (optional)"><input id="prescription-file" type="file" accept="image/*" onChange={(event) => setPrescriptionFile(event.target.files?.[0] || null)} className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-[#E8F5F2] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#0F766E]" /></FormField>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft,
   Calendar,
   Clock,
   MapPin,
@@ -15,6 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
+import { AnimatedBackButton } from '../../components/common/AnimatedBackButton';
 import { Card } from '../../components/common/Card';
 import { OrderStatusBadge } from '../../components/common/Badge';
 import { PageLoadingState } from '../../components/common/LoadingSpinner';
@@ -115,13 +115,7 @@ export const OrderDetail: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-200">
       {/* Top action bar & back button */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <button
-          onClick={() => navigate('/admin/orders')}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-pharmacy-700 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Orders</span>
-        </button>
+        <AnimatedBackButton to="/admin/orders">Back to all orders</AnimatedBackButton>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           <Button

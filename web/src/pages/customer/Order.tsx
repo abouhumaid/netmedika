@@ -4,7 +4,6 @@ import { ShieldCheck, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { api } from '../../services/api';
-import { QuantityStepper } from '../../components/customer/QuantityStepper';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { MAX_PENDING_ORDERS } from '../../constants/orderLimits';
 import { CustomerShell } from './Shell';
@@ -17,7 +16,7 @@ export function CustomerOrderPage() {
   const [form, setForm] = useState('Tablet');
   const [strength, setStrength] = useState('');
   const [address, setAddress] = useState(user?.address || '');
-  const [quantity, setQuantity] = useState(1);
+  const quantity = 1;
   const [pendingOrderCount, setPendingOrderCount] = useState<number | null>(null);
   const [checkingPendingOrders, setCheckingPendingOrders] = useState(true);
   const [file, setFile] = useState<File | null>(null);
@@ -71,7 +70,6 @@ export function CustomerOrderPage() {
           <label className="sm:col-span-2"><span className="mb-2 block text-xs font-bold text-slate-700">Medicine name</span><input value={medicine} onChange={(e) => setMedicine(e.target.value)} placeholder="e.g. Paracetamol" className="customer-input w-full" /></label>
           <label><span className="mb-2 block text-xs font-bold text-slate-700">Medicine type</span><select value={form} onChange={(e) => setForm(e.target.value)} className="customer-input w-full">{['Tablet','Capsule','Syrup','Injection','Drops','Inhaler','Cream','Other'].map((x) => <option key={x}>{x}</option>)}</select></label>
           <label><span className="mb-2 block text-xs font-bold text-slate-700">Strength / weight</span><input value={strength} onChange={(e) => setStrength(e.target.value)} placeholder="e.g. 250 mg" className="customer-input w-full" /></label>
-          <div><span className="mb-2 block text-xs font-bold text-slate-700">Quantity</span><QuantityStepper value={quantity} onChange={setQuantity} /></div>
         </div>
         <div className="mt-6 border-t border-slate-100 pt-5">
           <span className="mb-2 block text-xs font-bold text-slate-700">Prescription image <span className="font-medium text-slate-400">(optional)</span></span>

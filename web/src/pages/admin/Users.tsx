@@ -174,10 +174,12 @@ export const UsersPage: React.FC = () => {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] border-collapse text-left">
+              <table className="w-full min-w-[1120px] border-collapse text-left">
                 <thead><tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <UserSortableHeader label="ID" active={sortBy === 'id'} direction={sortDirection} onClick={() => toggleSort('id')} />
                   <UserSortableHeader label="User" active={sortBy === 'username'} direction={sortDirection} onClick={() => toggleSort('username')} />
+                  <th className="px-6 py-4">Phone</th>
+                  <th className="px-6 py-4">Address</th>
                   <UserSortableHeader label="Role" active={sortBy === 'role'} direction={sortDirection} onClick={() => toggleSort('role')} />
                   <UserSortableHeader label="Account status" active={sortBy === 'is_active'} direction={sortDirection} onClick={() => toggleSort('is_active')} />
                   <th className="px-6 py-4 text-right">Actions</th>
@@ -189,10 +191,12 @@ export const UsersPage: React.FC = () => {
                       <td className="px-6 py-4 font-mono text-xs text-slate-400">#{u.id}</td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-pharmacy-200 bg-pharmacy-100 text-sm font-bold text-pharmacy-800">{u.profile_picture ? <img src={u.profile_picture} alt={u.username} className="h-full w-full object-cover"/> : (u.username?.[0] || 'U').toUpperCase()}</div>
+                          <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-pharmacy-200 bg-pharmacy-100 text-sm font-bold text-pharmacy-800">{(u.username?.trim()[0] || 'U').toUpperCase()}</div>
                           <div className="min-w-0"><div className="flex items-center gap-1.5 font-semibold text-slate-900"><span className="truncate">{u.username}</span>{isCurrentLoggedAdmin && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-600">You</span>}</div><div className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500"><Mail className="h-3 w-3 shrink-0 text-slate-400"/><span className="truncate">{u.email}</span></div></div>
                         </div>
                       </td>
+                      <td className="px-6 py-4 text-xs text-slate-600">{u.phone_number || '—'}</td>
+                      <td className="max-w-[220px] px-6 py-4 text-xs text-slate-600"><span className="line-clamp-2">{u.address || '—'}</span></td>
                       <td className="px-6 py-4"><UserRoleBadge role={u.role} /></td>
                       <td className="px-6 py-4"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}><span className={`h-1.5 w-1.5 rounded-full ${u.is_active ? 'bg-emerald-500' : 'bg-rose-500'}`} />{u.is_active ? 'Active' : 'Blocked'}</span></td>
                       <td className="px-6 py-4 text-right"><div className="inline-flex items-center gap-2">
