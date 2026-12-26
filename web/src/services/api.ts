@@ -2,6 +2,7 @@ import type {
   AuthResponse,
   CreateOrderParams,
   Order,
+  OrderStatus,
   OrderListResponse,
   NotificationItem,
   NotificationListResponse,
@@ -309,6 +310,12 @@ class ApiClient {
 
   public async confirmPaymentReceipt(orderId: string): Promise<{ success: boolean; message: string; order: Order }> {
     return this.request<{ success: boolean; message: string; order: Order }>(`/orders/${orderId}/confirm-payment-receipt`, {
+      method: 'POST',
+    });
+  }
+
+  public async confirmOrderPayment(orderId: string): Promise<{ message: string; order_id: string; status: OrderStatus }> {
+    return this.request<{ message: string; order_id: string; status: OrderStatus }>(`/orders/${encodeURIComponent(orderId)}/confirm-payment`, {
       method: 'POST',
     });
   }
