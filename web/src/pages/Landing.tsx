@@ -82,18 +82,24 @@ export const Landing: React.FC = () => {
         <a href="#home" aria-label="NetMedika home" className="flex min-w-0 shrink items-center">
           <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto max-w-full object-contain sm:h-12" />
         </a>
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 text-[12px] font-bold uppercase tracking-[0.12em] text-slate-700 lg:flex xl:gap-8">
+          {renderNavLinks()}
+        </nav>
+        <Link to="/login" className="hidden shrink-0 items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white lg:inline-flex">
+          Login <ArrowRight size={15} />
+        </Link>
         <button
           type="button"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           aria-controls="landing-navigation"
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 lg:hidden"
         >
           {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
         </div>
-      {menuOpen && <nav id="landing-navigation" aria-label="Main navigation" className="absolute inset-x-0 top-full border-b border-slate-200 bg-white px-4 py-3 shadow-lg sm:px-8 lg:px-12">
+      {menuOpen && <nav id="landing-navigation" aria-label="Main navigation" className="absolute inset-x-0 top-full border-b border-slate-200 bg-white px-4 py-3 shadow-lg sm:px-8 lg:hidden">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
           {renderNavLinks()}
           <Link to="/login" onClick={() => setMenuOpen(false)} className="mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 text-xs font-extrabold text-white transition hover:bg-[#115E59]">

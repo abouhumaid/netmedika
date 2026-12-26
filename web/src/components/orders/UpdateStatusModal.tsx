@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { api } from '../../services/api';
@@ -22,6 +22,21 @@ export const UpdateStatusModal: React.FC<UpdateStatusModalProps> = ({
   const { success, error } = useNotification();
   const [targetStatus, setTargetStatus] = useState<OrderStatus>('processing');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isOpen || !order) return;
+    const nextStatus: Record<OrderStatus, OrderStatus> = {
+      pending: 'processing',
+      verified: 'processing',
+      rejected: 'cancelled',
+      processing: 'paid',
+      paid: 'delivered',
+      delivered: 'completed',
+      cancelled: 'cancelled',
+      completed: 'completed',
+    };
+    setTargetStatus(nextStatus[order.status]);
+  }, [isOpen, order?.order_id, order?.status]);
 
   if (!order) return null;
 
@@ -85,8 +100,8 @@ export const UpdateStatusModal: React.FC<UpdateStatusModalProps> = ({
                   name="status"
                   value={opt.value}
                   checked={targetStatus === opt.value}
-                  onChange={() => setTargetStatus(opt.value)}
-                  className="mt-1 text-pharmacy-600 focus:ring-pharmacy-500"
+                  onChange={(event) => setTargetStatus(event.currentTarget.value as OrderStatus)}
+                  className="mt-1 accent-teal-700 focus:ring-pharmacy-500"
                 />
                 <div className="flex-1">
                   <div className="text-sm font-semibold text-slate-900">{opt.label}</div>

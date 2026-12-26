@@ -11,8 +11,8 @@ import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { CustomerShell } from './Shell';
 
-const PAYMENT_ACCOUNT_NAME = 'Netmedika';
-const PAYMENT_ACCOUNT_NUMBER = '0003696174';
+const PAYMENT_ACCOUNT_NAME = 'Netmedika Health Solutions';
+const PAYMENT_ACCOUNT_NUMBER = '3001966464';
 const statusNames: Record<string,string> = { pending:'Pending review', verified:'Awaiting payment', processing:'Processing', paid:'Paid', delivered:'Delivered', completed:'Completed', rejected:'Rejected', cancelled:'Cancelled' };
 const statusTone: Record<string,string> = { pending:'bg-amber-50 text-amber-700', verified:'bg-indigo-50 text-indigo-700', processing:'bg-blue-50 text-blue-700', paid:'bg-emerald-50 text-emerald-700', delivered:'bg-teal-50 text-teal-700', completed:'bg-emerald-50 text-emerald-700', rejected:'bg-rose-50 text-rose-700', cancelled:'bg-slate-100 text-slate-600' };
 function progressIndex(status: string) { if (status === 'pending') return 0; if (status === 'verified') return 1; if (status === 'processing' || status === 'paid') return 2; if (status === 'delivered' || status === 'completed') return 3; return -1; }
@@ -70,6 +70,7 @@ export function CustomerOrdersPage() {
           <div className="mt-4 grid gap-3">
             <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account name</p><p className="mt-1 text-sm font-bold text-slate-800">{PAYMENT_ACCOUNT_NAME}</p></div>
             <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account number</p><p className="mt-1 font-mono text-lg font-extrabold tracking-wider text-slate-900">{PAYMENT_ACCOUNT_NUMBER}</p></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bank name</p><p className="mt-1 text-sm font-bold text-slate-800">Moniepoint</p></div>
           </div>
         </div>
         <p className="text-xs leading-5 text-slate-500">After transferring the amount above, select “I have paid”. Your order will move to payment verification while NetMedika checks the transfer.</p>

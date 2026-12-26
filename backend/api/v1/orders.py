@@ -27,6 +27,7 @@ from backend.schema.order import (
     ReviewDecision,
     ReviewOrderRequest,
     UpdateOrderBillingRequest,
+    UpdateOrderStatusRequest,
 )
 from backend.services.email import (
     is_email_configured,
@@ -314,11 +315,15 @@ async def confirm_payment_receipt(
 @router.patch("/{order_id}/status", response_model=dict)
 async def update_order_status_admin(
     order_id: str,
-    status: str = Query(...),
+    payload: UpdateOrderStatusRequest | None = None,
+    status: str | None = Query(default=None),
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_admin),
 ) -> dict:
-    old_status, order = await _order_service.update_status_by_admin(db, order_id, status)
+    requested_status = payload.status.value if payload is not None else status
+    if requested_status is None:
+        raise HTTPException(status_code=422, detail="A status value is required.")
+    old_status, order = await _order_service.update_status_by_admin(db, order_id, requested_status)
     if old_status != OrderStatus.COMPLETED and order.status == OrderStatus.COMPLETED:
         if order.owner and order.owner.email and is_email_configured():
             try:

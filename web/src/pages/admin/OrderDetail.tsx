@@ -163,7 +163,7 @@ export const OrderDetail: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 {order.status === 'pending' && <Button size="md" variant="primary" onClick={() => setIsReviewOpen(true)}>Review Prescription</Button>}
                 {order.status === 'processing' && <Button size="md" variant="success" leftIcon={<CreditCard className="h-4 w-4" />} onClick={handleConfirmPayment}>Confirm Payment Receipt</Button>}
-                <Button size="md" variant="secondary" onClick={() => setIsStatusOpen(true)}>Change Status</Button>
+                {order.status !== 'pending' && <Button size="md" variant="secondary" onClick={() => setIsStatusOpen(true)}>Change Status</Button>}
               </div>
             </div>
 

@@ -340,9 +340,9 @@ class ApiClient {
   }
 
   public async updateOrderStatus(orderId: string, status: string): Promise<{ success: boolean; message: string; order: Order }> {
-    const query = new URLSearchParams({ status });
-    return this.request<{ success: boolean; message: string; order: Order }>(`/orders/${orderId}/status?${query.toString()}`, {
+    return this.request<{ success: boolean; message: string; order: Order }>(`/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
+      body: JSON.stringify({ status }),
     });
   }
 

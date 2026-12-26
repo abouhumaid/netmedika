@@ -91,3 +91,7 @@ class ReviewOrderRequest(BaseModel):
 
 class UpdateOrderBillingRequest(BaseModel):
     total_amount: float = Field(..., ge=0)
+
+
+class UpdateOrderStatusRequest(BaseModel):
+    status: OrderStatus
