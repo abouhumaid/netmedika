@@ -6,8 +6,7 @@ import {
   Users,
   ChevronRight,
   Boxes,
-  BarChart3,
-  Truck,
+  User2,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -112,9 +111,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
               Suggested features
             </div>
             {[
-              { name: 'Inventory', icon: Boxes },
-              { name: 'Reports', icon: BarChart3 },
-              { name: 'Suppliers', icon: Truck },
+              { name: 'Lab Test Booking', icon: Boxes },
+              { name: 'Doctor Booking', icon: User2 },
             ].map(({ name, icon: Icon }) => (
               <a
                 key={name}

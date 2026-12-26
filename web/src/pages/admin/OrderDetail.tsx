@@ -6,11 +6,12 @@ import {
   MapPin,
   Pill,
   CreditCard,
-  Printer,
-  Trash2,
   FileText,
   AlertCircle,
   ExternalLink,
+  Pencil,
+  Check,
+  X,
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { AnimatedBackButton } from '../../components/common/AnimatedBackButton';
@@ -37,6 +38,9 @@ export const OrderDetail: React.FC = () => {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const [isEditingBilling, setIsEditingBilling] = useState(false);
+  const [billingAmount, setBillingAmount] = useState('');
+  const [isSavingBilling, setIsSavingBilling] = useState(false);
 
   const fetchOrder = useCallback(async () => {
     if (!orderId) return;
@@ -55,19 +59,6 @@ export const OrderDetail: React.FC = () => {
     fetchOrder();
   }, [fetchOrder]);
 
-  const handleDelete = async () => {
-    if (!order) return;
-    if (!window.confirm(`Are you sure you want to delete order #${order.order_id}?`)) return;
-
-    try {
-      await api.deleteOrder(order.order_id);
-      success('Order Deleted', `Order #${order.order_id} has been deleted.`);
-      navigate('/admin/orders');
-    } catch (err: any) {
-      error('Delete Failed', err.message);
-    }
-  };
-
   const handleConfirmPayment = async () => {
     if (!order) return;
     try {
@@ -76,6 +67,32 @@ export const OrderDetail: React.FC = () => {
       fetchOrder();
     } catch (err: any) {
       error('Payment Confirmation Failed', err.message);
+    }
+  };
+
+  const startEditingBilling = () => {
+    setBillingAmount(String(order?.total_amount ?? 0));
+    setIsEditingBilling(true);
+  };
+
+  const handleSaveBilling = async () => {
+    if (!order) return;
+    const amount = Number(billingAmount);
+    if (!Number.isFinite(amount) || amount < 0) {
+      error('Invalid billing amount', 'Enter a valid amount of zero or more.');
+      return;
+    }
+
+    setIsSavingBilling(true);
+    try {
+      const response = await api.updateOrderBilling(order.order_id, amount);
+      setOrder(response.order);
+      setIsEditingBilling(false);
+      success('Billing updated', 'The charged amount has been updated.');
+    } catch (err: any) {
+      error('Billing update failed', err.message);
+    } finally {
+      setIsSavingBilling(false);
     }
   };
 
@@ -101,27 +118,7 @@ export const OrderDetail: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-200">
       {/* Top action bar & back button */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <AnimatedBackButton to="/admin/orders">Back to all orders</AnimatedBackButton>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Button
-            size="sm"
-            variant="secondary"
-            leftIcon={<Printer className="w-4 h-4" />}
-            onClick={() => window.print()}
-          >
-            Print Summary
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-rose-600 hover:bg-rose-50"
-            leftIcon={<Trash2 className="w-4 h-4" />}
-            onClick={handleDelete}
-          >
-            Delete
-          </Button>
-        </div>
+        <AnimatedBackButton to="/admin/orders">Back</AnimatedBackButton>
       </div>
 
       {/* Main Order Header Banner */}
@@ -202,9 +199,9 @@ export const OrderDetail: React.FC = () => {
       )}
 
       {/* 2-Column Details Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Left Column: Medication, Address & Prescription Image */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-6">
           {/* Medication Specs */}
           <Card title="Prescription & Medication Information">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 border-b border-slate-100">
@@ -240,6 +237,45 @@ export const OrderDetail: React.FC = () => {
                 </p>
               </div>
             </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div>
+                <span className="text-xs font-medium text-slate-400">Charged billing</span>
+                {isEditingBilling ? (
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-sm font-semibold text-slate-600">₦</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={billingAmount}
+                      onChange={(event) => setBillingAmount(event.target.value)}
+                      aria-label="Charged billing amount"
+                      className="w-40 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-pharmacy-500 focus:ring-2 focus:ring-pharmacy-100"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-0.5 text-xl font-extrabold text-pharmacy-700">{formatCurrency(order.total_amount)}</p>
+                )}
+              </div>
+              {isEditingBilling ? (
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="ghost" disabled={isSavingBilling} leftIcon={<X className="h-3.5 w-3.5" />} onClick={() => setIsEditingBilling(false)}>Cancel</Button>
+                  <Button size="sm" variant="primary" isLoading={isSavingBilling} leftIcon={<Check className="h-3.5 w-3.5" />} onClick={() => void handleSaveBilling()}>Save billing</Button>
+                </div>
+              ) : (
+                <Button size="sm" variant="outline" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={startEditingBilling}>Edit billing</Button>
+              )}
+            </div>
+
+            {order.status === 'processing' && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <Button size="md" variant="success" className="w-full sm:w-auto" onClick={handleConfirmPayment}>
+                  Confirm Payment Receipt
+                </Button>
+                <p className="mt-1.5 text-[11px] text-slate-500">Marks status as PAID after pharmacy bank reconciliation.</p>
+              </div>
+            )}
           </Card>
 
           {/* Prescription Document Preview Card */}
@@ -292,49 +328,6 @@ export const OrderDetail: React.FC = () => {
           </Card>
         </div>
 
-        {/* Right Column: Customer Info & Financial Breakdown */}
-        <div className="space-y-6">
-          {/* Financial Card */}
-          <Card title="Billing & Quotation">
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between text-slate-600">
-                <span>Prescription Delivery Fee:</span>
-                <span className="font-semibold text-slate-800">
-                  {formatCurrency(order.delivery_fee)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Medication Line Items:</span>
-                <span className="font-semibold text-slate-800">
-                  {formatCurrency(Math.max(0, order.total_amount - order.delivery_fee))}
-                </span>
-              </div>
-              <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline">
-                <span className="text-base font-bold text-slate-900">Total Charged:</span>
-                <span className="text-xl font-extrabold text-pharmacy-700">
-                  {formatCurrency(order.total_amount)}
-                </span>
-              </div>
-            </div>
-
-            {order.status === 'processing' && (
-              <div className="mt-5 pt-4 border-t border-slate-100">
-                <Button
-                  size="md"
-                  variant="success"
-                  className="w-full"
-                  leftIcon={<CreditCard className="w-4 h-4" />}
-                  onClick={handleConfirmPayment}
-                >
-                  Confirm Payment Receipt
-                </Button>
-                <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                  Marks status as PAID after pharmacy bank reconciliation.
-                </p>
-              </div>
-            )}
-          </Card>
-        </div>
       </div>
 
       {/* Review Modal */}

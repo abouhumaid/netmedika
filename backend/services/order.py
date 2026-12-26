@@ -270,6 +270,18 @@ class OrderService(BaseService[Order]):
         await db.refresh(order)
         return order
 
+    async def update_billing(self, db: AsyncSession, order_id: str, total_amount: float) -> Order:
+        result = await db.execute(select(Order).where(Order.order_id == order_id))
+        order = result.scalar_one_or_none()
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found.")
+
+        order.total_amount = total_amount
+        order.updated_at = datetime.now(timezone.utc)
+        await db.commit()
+        await db.refresh(order)
+        return order
+
     async def confirm_payment_by_user(self, db: AsyncSession, order_id: str, user_id: int) -> Order:
         result = await db.execute(
             select(Order).where(Order.order_id == order_id, Order.user_id == user_id)

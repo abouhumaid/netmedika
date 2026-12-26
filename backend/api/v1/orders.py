@@ -21,7 +21,13 @@ from backend.api.deps import require_admin, require_authenticated
 from backend.core.database import get_db
 from backend.model.order import OrderStatus
 from backend.model.user import User
-from backend.schema.order import OrderResponse, OrderSummary, ReviewDecision, ReviewOrderRequest
+from backend.schema.order import (
+    OrderResponse,
+    OrderSummary,
+    ReviewDecision,
+    ReviewOrderRequest,
+    UpdateOrderBillingRequest,
+)
 from backend.services.email import (
     is_email_configured,
     send_order_completed_email,
@@ -249,6 +255,21 @@ async def review_order(
     return {
         "success": True,
         "message": f"Order {action} successfully.",
+        "order": await _order_summary(order),
+    }
+
+
+@router.patch("/{order_id}/billing", response_model=dict)
+async def update_order_billing(
+    order_id: str,
+    payload: UpdateOrderBillingRequest,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+) -> dict:
+    order = await _order_service.update_billing(db, order_id, payload.total_amount)
+    return {
+        "success": True,
+        "message": "Order billing updated successfully.",
         "order": await _order_summary(order),
     }
 

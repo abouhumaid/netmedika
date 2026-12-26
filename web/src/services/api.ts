@@ -308,6 +308,13 @@ class ApiClient {
     });
   }
 
+  public async updateOrderBilling(orderId: string, totalAmount: number): Promise<{ success: boolean; message: string; order: Order }> {
+    return this.request<{ success: boolean; message: string; order: Order }>(`/orders/${encodeURIComponent(orderId)}/billing`, {
+      method: 'PATCH',
+      body: JSON.stringify({ total_amount: totalAmount }),
+    });
+  }
+
   public async confirmPaymentReceipt(orderId: string): Promise<{ success: boolean; message: string; order: Order }> {
     return this.request<{ success: boolean; message: string; order: Order }>(`/orders/${orderId}/confirm-payment-receipt`, {
       method: 'POST',
