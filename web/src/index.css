@@ -221,7 +221,7 @@ main article:hover,
 }
 
 .brand-logo-green {
-  filter: hue-rotate(-42deg) saturate(1.08);
+  filter: brightness(0) saturate(100%) invert(35%) sepia(29%) saturate(800%) hue-rotate(124deg) brightness(90%) contrast(90%);
 }
 
 @media (prefers-reduced-motion: reduce) {
