@@ -16,7 +16,10 @@
   overflow: hidden;
   padding: 3rem;
   color: white;
-  background: linear-gradient(145deg, #008c9b 0%, #00545e 100%);
+  background:
+    radial-gradient(ellipse at 16% 18%, rgba(153, 246, 228, 0.24) 0%, transparent 38%),
+    radial-gradient(ellipse at 88% 82%, rgba(45, 212, 191, 0.18) 0%, transparent 42%),
+    linear-gradient(145deg, #0f766e 0%, #14532d 100%);
 }
 
 .netmedika-login__panel {
@@ -25,10 +28,12 @@
   align-items: flex-start;
   justify-content: center;
   padding: clamp(2rem, 7vh, 4.5rem) 1.5rem 2rem;
-  background: #f4fffc;
+  background: linear-gradient(135deg, #f3faf7 0%, #ffffff 48%, #f3faf7 100%);
 }
 
 .netmedika-login__content {
+  position: relative;
+  z-index: 1;
   width: min(100%, 390px);
 }
 
@@ -50,13 +55,13 @@
 }
 
 .netmedika-login a.auth-primary-link {
-  color: #007785 !important;
+  color: #115E59 !important;
   font-weight: 700;
   transition: color 150ms ease;
 }
 
 .netmedika-login a.auth-primary-link:hover {
-  color: #00545e !important;
+  color: #14532d !important;
 }
 
 .netmedika-login__social-row {
@@ -137,7 +142,7 @@
   min-height: 2.75rem;
   border: 0;
   border-radius: 0.625rem;
-  background: #03b6c9 !important;
+  background: linear-gradient(105deg, #0f766e 0%, #115e59 100%) !important;
   color: #000024 !important;
   font-family: inherit;
   font-weight: 700;
@@ -145,7 +150,7 @@
 }
 
 .netmedika-login__submit:hover {
-  background: #00a3b4 !important;
+  background: linear-gradient(105deg, #115e59 0%, #0f4e4a 100%) !important;
   color: #000024 !important;
 }
 
@@ -176,7 +181,7 @@
   }
 
   .netmedika-login__panel {
-    background: #fff;
+    background: linear-gradient(135deg, #f3faf7 0%, #ffffff 52%, #f0f7f4 100%);
     padding: clamp(2.5rem, 7vh, 4.5rem) 3rem 2.5rem;
   }
 }

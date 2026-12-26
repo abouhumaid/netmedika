@@ -76,12 +76,12 @@ export const Landing: React.FC = () => {
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white text-[#000024] shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
         <a href="#home" aria-label="NetMedika home" className="flex shrink-0 items-center">
-          <img src="/netmedika-logo.png" alt="NetMedika" className="h-10 w-auto object-contain sm:h-12" />
+          <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-10 w-auto object-contain sm:h-12" />
         </a>
         <nav aria-label="Main navigation" className="hidden items-center gap-5 text-[13px] font-bold text-slate-700 lg:flex xl:gap-8">
           {renderNavLinks()}
         </nav>
-        <Link to="/login" className="inline-flex items-center gap-2 rounded-xl bg-[#03B6C9]/55 px-4 py-2.5 text-xs font-extrabold text-[#000024]/75 transition duration-200 hover:-translate-y-0.5 hover:bg-[#03B6C9] hover:text-[#000024] sm:px-5 sm:text-sm">
+        <Link to="/login" className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-extrabold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#115E59] hover:text-white sm:px-5 sm:text-sm">
           Login <ArrowRight size={15} />
         </Link>
       </div>
@@ -105,7 +105,7 @@ export const Landing: React.FC = () => {
                   ? <React.Fragment key={`space-${index}`}>{' '}</React.Fragment>
                   : <span
                       key={`${character}-${index}`}
-                      className={`hero-letter ${index >= 16 ? 'text-[#03B6C9]' : ''}`}
+                      className={`hero-letter ${index >= 16 ? 'text-[#0F766E]' : ''}`}
                       style={{ animationDelay: `${index * 65}ms` }}
                     >
                       {character}
@@ -115,13 +115,13 @@ export const Landing: React.FC = () => {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-7 text-teal-50/75 sm:text-[17px] sm:leading-8">
-            NetMedika connects customers and pharmacy teams around medicine requests, prescription review, and clear order updates.
+            NetMedika is a medicine order platform that connects customers with medicine sourcing, prescription review, and clear order updates.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#03B6C9] px-5 text-sm font-extrabold text-[#000024] shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:bg-[#91D9D7] hover:shadow-xl">
+            <Link to="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-extrabold text-white shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:bg-[#99F6E4] hover:shadow-xl">
               Open pharmacy portal <ArrowRight size={16} />
             </Link>
-            <a href="#testimonials" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 text-sm font-bold text-white transition duration-200 hover:-translate-y-1 hover:border-[#91D9D7]/60 hover:bg-white/10">
+            <a href="#testimonials" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 text-sm font-bold text-white transition duration-200 hover:-translate-y-1 hover:border-[#99F6E4]/60 hover:bg-white/10">
               What people say <ArrowDownRight size={16} />
             </a>
           </div>
@@ -138,17 +138,17 @@ export const Landing: React.FC = () => {
             <img src="/netmedika-about-brand.jpg" alt="NetMedika healthcare branding with a stethoscope" className="h-full w-full scale-[1.5] object-cover object-[85%_5%]" />
           </div>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#000024]/85 via-[#000024]/45 to-transparent px-6 pb-6 pt-20 sm:px-8 sm:pb-8">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#91D9D7]">Care, connected</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#99F6E4]">Care, connected</p>
             <p className="mt-2 text-xl font-bold text-white sm:text-2xl">Healthcare at your fingertips.</p>
           </div>
         </div>
         <div className="max-w-2xl">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#03B6C9]">Healthcare at your fingertips</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#0F766E]">Healthcare at your fingertips</p>
           <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#000024] sm:text-4xl lg:text-[42px]">NetMedika &ndash; Your Trusted Partner in Online Medicine Ordering</h2>
           <p className="mt-6 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">NetMedika is a modern digital healthcare platform designed to make accessing medicines and healthcare essentials easier, faster, and more convenient. Through our user-friendly mobile application, customers can explore available medicines, place orders, and enjoy a seamless online medicine ordering experience from the comfort of their homes.</p>
           <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">Our mission is to simplify access to healthcare products by connecting customers with convenient, reliable, and accessible medicine ordering services through technology.</p>
           <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">With NetMedika, we are building a smarter healthcare experience where convenience, accessibility, and customer satisfaction come together.</p>
-          <p className="mt-6 border-l-2 border-[#03B6C9] pl-4 text-base font-extrabold text-[#008C9B] sm:text-lg">NetMedika &ndash; Healthcare at Your Fingertips.</p>
+          <p className="mt-6 border-l-2 border-[#0F766E] pl-4 text-base font-extrabold text-[#115E59] sm:text-lg">NetMedika &ndash; Healthcare at Your Fingertips.</p>
         </div>
       </div>
     </section>
@@ -156,26 +156,26 @@ export const Landing: React.FC = () => {
     <section id="services" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
       <div className="mx-auto mb-10 max-w-2xl text-center lg:mb-14">
         <div className="section-heading mb-5"><span>Services</span></div>
-        <h2 className="text-3xl font-extrabold tracking-tight text-[#000024] sm:text-4xl">Pharmacy care, made easier to follow.</h2>
-        <p className="mt-4 text-sm leading-6 text-slate-500 sm:text-base">Tools that help customers make requests and help pharmacy teams manage the work behind them.</p>
+        <h2 className="text-3xl font-extrabold tracking-tight text-[#000024] sm:text-4xl">Medicine orders, easier to follow.</h2>
+        <p className="mt-4 text-sm leading-6 text-slate-500 sm:text-base">A simple platform for customers to request medicines and follow every order update.</p>
       </div>
       <div className="grid gap-5 md:grid-cols-3">
         {SERVICES.map(({ icon: Icon, title, description }, index) => (
-          <article key={title} className={`service-card group relative overflow-hidden rounded-[26px] border p-6 transition duration-300 hover:-translate-y-2 hover:shadow-[0_22px_50px_rgba(0,0,36,.12)] sm:p-7 ${index === 1 ? 'border-[#03B6C9] bg-[#000024] text-white shadow-[0_18px_40px_rgba(0,0,36,.12)]' : 'border-[#91D9D7]/60 bg-white text-[#000024] shadow-[0_10px_30px_rgba(0,0,36,.05)]'}`}>
+          <article key={title} className={`service-card group relative overflow-hidden rounded-[26px] border p-6 transition duration-300 hover:-translate-y-2 hover:shadow-[0_22px_50px_rgba(0,0,36,.12)] sm:p-7 ${index === 1 ? 'border-[#0F766E] bg-[#000024] text-white shadow-[0_18px_40px_rgba(0,0,36,.12)]' : 'border-[#99F6E4]/60 bg-white text-[#000024] shadow-[0_10px_30px_rgba(0,0,36,.05)]'}`}>
             <div className="absolute -right-12 -top-14 h-36 w-36 rounded-full border border-current opacity-[0.08] transition duration-500 group-hover:scale-125" />
             <div className="relative flex items-start justify-between">
-              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${index === 1 ? 'bg-[#03B6C9] text-[#000024]' : 'bg-[#F0FAF5] text-[#03B6C9]'}`}><Icon size={25} strokeWidth={1.8} /></span>
-              <span className={`text-xs font-extrabold tracking-[0.18em] ${index === 1 ? 'text-[#91D9D7]' : 'text-slate-300'}`}>0{index + 1}</span>
+              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${index === 1 ? 'bg-[#0F766E] text-white' : 'bg-[#F0FAF5] text-[#0F766E]'}`}><Icon size={25} strokeWidth={1.8} /></span>
+              <span className={`text-xs font-extrabold tracking-[0.18em] ${index === 1 ? 'text-[#99F6E4]' : 'text-slate-300'}`}>0{index + 1}</span>
             </div>
             <h3 className={`relative mt-8 text-xl font-extrabold ${index === 1 ? 'text-white' : 'text-[#000024]'}`}>{title}</h3>
             <p className={`relative mt-3 min-h-[5rem] text-sm leading-6 ${index === 1 ? 'text-slate-300' : 'text-slate-500'}`}>{description}</p>
-            <a href="#testimonials" className={`relative mt-6 inline-flex items-center gap-2 text-xs font-extrabold transition group-hover:gap-3 ${index === 1 ? 'text-[#91D9D7]' : 'text-[#03B6C9]'}`}>Learn more <ArrowRight size={14} /></a>
+            <a href="#testimonials" className={`relative mt-6 inline-flex items-center gap-2 text-xs font-extrabold transition group-hover:gap-3 ${index === 1 ? 'text-[#99F6E4]' : 'text-[#0F766E]'}`}>Learn more <ArrowRight size={14} /></a>
           </article>
         ))}
       </div>
     </section>
 
-    <section id="testimonials" className="scroll-mt-24 border-y border-[#91D9D7]/40 bg-white">
+    <section id="testimonials" className="scroll-mt-24 border-y border-[#99F6E4]/40 bg-white">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         <div className="mx-auto mb-10 max-w-2xl text-center lg:mb-14">
           <div className="section-heading mb-5"><span>What people say</span></div>
@@ -184,11 +184,11 @@ export const Landing: React.FC = () => {
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           {TESTIMONIALS.map(({ quote, role }, index) => (
-            <figure key={role} className="group rounded-[24px] border border-slate-100 bg-[#F0FAF5] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#91D9D7] hover:shadow-lg sm:p-7">
-              <div aria-hidden="true" className="text-4xl font-black leading-none text-[#03B6C9]">“</div>
+            <figure key={role} className="group rounded-[24px] border border-slate-100 bg-[#F0FAF5] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#99F6E4] hover:shadow-lg sm:p-7">
+              <div aria-hidden="true" className="text-4xl font-black leading-none text-[#0F766E]">“</div>
               <blockquote className="mt-5 text-base font-semibold leading-7 text-[#000024]">“{quote}”</blockquote>
               <figcaption className="mt-6 flex items-center gap-3 border-t border-[#000024]/10 pt-5">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold ${index === 1 ? 'bg-[#000024] text-white' : 'bg-white text-[#03B6C9]'}`}>{role[0]}</span>
+                <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold ${index === 1 ? 'bg-[#000024] text-white' : 'bg-white text-[#0F766E]'}`}>{role[0]}</span>
                 <span className="text-xs font-bold text-slate-600">{role} <span className="ml-1 font-medium text-slate-400">· Sample</span></span>
               </figcaption>
             </figure>
@@ -201,10 +201,10 @@ export const Landing: React.FC = () => {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:px-12 lg:py-14">
         <div>
           <a href="#home" aria-label="NetMedika home" className="inline-flex rounded-lg bg-white px-3 py-1.5">
-            <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto object-contain" />
+            <img src="/netmedika-logo.png" alt="NetMedika" className="brand-logo-green h-9 w-auto object-contain" />
           </a>
-          <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">Supporting clearer pharmacy care, one request at a time.</p>
-          <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#91D9D7] transition hover:gap-3 hover:text-white">Login to your workspace <ArrowRight size={15} /></Link>
+          <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">Supporting clearer medicine orders, one request at a time.</p>
+          <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#99F6E4] transition hover:gap-3 hover:text-white">Login to your workspace <ArrowRight size={15} /></Link>
         </div>
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">Follow NetMedika</p>

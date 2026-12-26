@@ -38,10 +38,10 @@ export const Register: React.FC = () => {
 
   return (
     <main className="netmedika-login min-h-screen bg-white lg:grid lg:grid-cols-2">
-      <section className="netmedika-login__brand relative hidden min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#03B6C9] to-[#007785] px-10 lg:flex">
+      <section className="netmedika-login__brand relative hidden min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#0F766E] to-[#115E59] px-10 lg:flex">
         <div className="absolute inset-0 opacity-[0.055]" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
         <div className="relative z-10 flex max-w-md flex-col items-center text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D6F7FA]">Medicine sourcing platform</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8F5F2]">Medicine order platform</p>
           <h1 className="mt-4 text-4xl font-bold leading-tight text-white">We help you find the medicine you need.</h1>
           <p className="mt-4 max-w-sm text-base leading-7 text-white/85">Send a medicine request or prescription, and NetMedika searches across pharmacies to source it for you.</p>
           <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-left text-sm leading-6 text-white/90 backdrop-blur-sm">Follow your request and get updates as we check availability and arrange the next steps.</div>
@@ -51,12 +51,12 @@ export const Register: React.FC = () => {
       <section className="netmedika-login__panel flex min-h-screen items-center justify-center bg-white px-6 py-10 sm:px-10">
         <div className="netmedika-login__content w-full max-w-[390px]">
           <Link to="/" className="netmedika-login__logo" aria-label="NetMedika home">
-            <img src="/netmedika-auth-logo.png" alt="NetMedika" />
+            <img src="/netmedika-auth-logo.png" alt="NetMedika" className="brand-logo-green" />
           </Link>
 
           {created ? (
-            <div role="status" className="rounded-2xl border border-[#91D9D7] bg-[#F0FAF5] p-6">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#03B6C9] text-[#000024]"><Mail size={20} /></div>
+            <div role="status" className="rounded-2xl border border-[#99F6E4] bg-[#F0FAF5] p-6">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F766E] text-white"><Mail size={20} /></div>
               <h2 className="text-2xl font-bold text-[#000024]">You’re registered</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">Your customer account is ready. Sign in to the web or mobile app to place and track medicine orders.</p>
               <Link to="/login" className="auth-primary-link mt-6 inline-flex items-center gap-2 text-sm">Sign in to your account <ArrowRight size={15} /></Link>
@@ -99,8 +99,8 @@ function AuthInput({ id, label, type, autoComplete, placeholder, value, onChange
     <div className="netmedika-login__field mb-6">
       <label htmlFor={id} className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">{label}</label>
       <div className="flex items-start gap-3">
-        <span className={`mt-0.5 ${focused ? 'text-[#007785]' : 'text-slate-400'}`}>{icon}</span>
-        <div className="min-w-0 flex-1 border-b-[1.5px] transition-colors" style={{ borderColor: focused ? '#007785' : '#DCE5E2' }}>
+        <span className={`mt-0.5 ${focused ? 'text-[#115E59]' : 'text-slate-400'}`}>{icon}</span>
+        <div className="min-w-0 flex-1 border-b-[1.5px] transition-colors" style={{ borderColor: focused ? '#115E59' : '#DCE5E2' }}>
           <input id={id} type={type} autoComplete={autoComplete} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} required minLength={type === 'password' ? 8 : undefined} className="netmedika-login__input w-full bg-transparent pb-2 text-sm text-slate-800 outline-none placeholder:text-slate-400" />
         </div>
       </div>

@@ -33,7 +33,7 @@ export const AdminLayout: React.FC = () => {
         </main>
         <footer className="bg-white px-6 py-5 text-xs text-slate-500 shadow-[0_-10px_28px_rgba(40,16,23,0.07)] sm:px-8 sm:py-6 lg:px-10">
           <div className="mx-auto flex max-w-7xl flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <span>NetMedika Admin</span><span>Pharmacy operations and patient order management.</span>
+            <span>NetMedika Admin</span><span>Medicine order platform administration.</span>
           </div>
         </footer>
       </div>
