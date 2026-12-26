@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LoaderCircle, ShieldCheck, Upload } from 'lucide-react';
+import { ShieldCheck, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { api } from '../../services/api';
 import { QuantityStepper } from '../../components/customer/QuantityStepper';
+import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { MAX_PENDING_ORDERS } from '../../constants/orderLimits';
 import { CustomerShell } from './Shell';
 
@@ -82,7 +83,7 @@ export function CustomerOrderPage() {
           {file && <button type="button" onClick={() => setFile(null)} className="mt-2 text-xs font-bold text-rose-600">Remove file</button>}
         </div>
         {canEnterDeliveryAddress ? <label className="mt-6 block"><span className="mb-2 block text-xs font-bold text-slate-700">Delivery address</span><textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, area, city" className="customer-input w-full resize-y" /></label> : <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">Enter the medicine name and strength, or upload a prescription, to add a delivery address.</p>}
-        <button disabled={submitting || checkingPendingOrders} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-xs font-extrabold text-white transition hover:bg-[#115E59] disabled:opacity-60">{submitting || checkingPendingOrders ? <LoaderCircle size={16} className="animate-spin" /> : null}{submitting ? 'Sending request…' : checkingPendingOrders ? 'Checking pending orders…' : 'Submit order request'}</button>
+        <button disabled={submitting || checkingPendingOrders} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-xs font-extrabold text-white transition hover:bg-[#115E59] disabled:opacity-60">{submitting || checkingPendingOrders ? <LoadingSpinner size="sm" /> : null}{submitting ? 'Sending request…' : checkingPendingOrders ? 'Checking pending orders…' : 'Submit order request'}</button>
       </section>
       <aside className="h-fit rounded-3xl bg-[#0F766E] p-6 text-white shadow-sm"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><ShieldCheck size={21} /></span><h2 className="mt-4 text-lg font-extrabold">What happens next?</h2><p className="mt-2 text-xs leading-5 text-teal-50/80">The pharmacy reviews your medicine details and prescription, then shares the order cost and next steps in your tracking page.</p><p className="mt-5 rounded-xl bg-white/10 p-3 text-[10px] leading-4 text-teal-50/80">Provide a medicine name and strength, or upload a prescription image. You can include both for extra detail.</p></aside>
     </form></>}

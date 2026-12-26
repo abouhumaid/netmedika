@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, KeyRound, LogOut, Menu, Search, UserRound, RefreshCw } from 'lucide-react';
+import { Bell, ChevronDown, KeyRound, LogOut, Menu, UserRound, RefreshCw } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -50,7 +50,6 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar, onRefresh, isRe
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <button type="button" onClick={onToggleSidebar} aria-label="Toggle navigation" className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden"><Menu className="h-5 w-5"/></button>
         <label className="flex w-full min-w-0 max-w-md flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-400 focus-within:border-teal-500 focus-within:bg-white sm:gap-2.5 sm:px-3.5">
-          <Search className="h-4 w-4 shrink-0" />
           <input aria-label="Search dashboard" placeholder="Search..." className="w-full min-w-0 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400 sm:text-sm sm:placeholder:text-transparent md:placeholder:text-slate-400" />
           <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-400 md:inline">⌘ K</kbd>
         </label>

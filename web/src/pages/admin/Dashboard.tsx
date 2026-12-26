@@ -59,6 +59,8 @@ export const Dashboard: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [userCount, setUserCount] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [ordersLoadFailed, setOrdersLoadFailed] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
@@ -68,15 +70,25 @@ export const Dashboard: React.FC = () => {
   const loadDashboardData = useCallback(async (quiet = false) => {
     if (quiet) setIsRefreshing(true); else setIsLoading(true);
     try {
-      const [ordersResponse, usersResponse] = await Promise.all([
+      const [ordersResult, usersResult] = await Promise.allSettled([
         fetchAllOrders(),
         api.listUsers(),
       ]);
-      setOrders(ordersResponse.orders || []);
-      setTotalOrders(ordersResponse.total_orders || 0);
-      setUserCount(usersResponse.users?.length || 0);
-    } catch (error) {
-      console.error('Failed to load dashboard data:', error);
+      const failures: string[] = [];
+      if (ordersResult.status === 'fulfilled') {
+        setOrders(ordersResult.value.orders || []);
+        setTotalOrders(ordersResult.value.total_orders || 0);
+        setOrdersLoadFailed(false);
+      } else {
+        setOrdersLoadFailed(true);
+        failures.push(`Orders: ${ordersResult.reason instanceof Error ? ordersResult.reason.message : 'request failed'}`);
+      }
+      if (usersResult.status === 'fulfilled') {
+        setUserCount(usersResult.value.users?.length || 0);
+      } else {
+        failures.push(`Customer count: ${usersResult.reason instanceof Error ? usersResult.reason.message : 'request failed'}`);
+      }
+      setLoadError(failures.length ? failures.join(' · ') : null);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -147,11 +159,13 @@ export const Dashboard: React.FC = () => {
         <p className="mt-0.5 text-xs text-slate-500">Overview of prescriptions, orders, revenue, and customer activity</p>
       </div>
 
+      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"><p>{loadError}</p><button type="button" onClick={() => void loadDashboardData()} className="rounded-lg bg-white px-3 py-2 font-bold text-amber-900 shadow-sm hover:bg-amber-100">Retry loading</button></div>}
+
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Total orders" value={totalOrders.toLocaleString()} note="All customer requests" icon={ClipboardList} tone="teal" change={`${orders.length} loaded`} />
         <MetricCard label="Awaiting review" value={pendingOrders.length.toLocaleString()} note="Prescription checks needed" icon={Clock3} tone="amber" change={pendingOrders.length ? 'Action needed' : 'Queue clear'} />
         <MetricCard label="In fulfillment" value={inProgress.toLocaleString()} note="Verified, processing or paid" icon={PackageCheck} tone="indigo" change={`${completionRate}% completed`} />
-        <MetricCard label="Confirmed revenue" value={formatCurrency(confirmedRevenue)} note="Paid, delivered and completed" icon={Banknote} tone="emerald" change={`Latest ${orders.length}`} />
+        <MetricCard label="Confirmed revenue" value={formatCurrency(confirmedRevenue)} note="Paid, delivered and completed" icon={Banknote} tone="emerald" change={`Latest ${orders.length}`} badge="Coming soon" />
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">
@@ -196,7 +210,7 @@ export const Dashboard: React.FC = () => {
         <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div><div className="flex items-center gap-2"><Pill size={15} className="text-teal-600"/><h2 className="text-base font-extrabold text-slate-900">Recent orders</h2></div><p className="mt-1 text-xs text-slate-500">Latest patient requests across the platform</p></div>
         </div>
-        {orders.length === 0 ? <div className="p-6"><EmptyState title="No orders yet" description="Customer prescription and medicine requests will appear here." action={<Button variant="primary" onClick={() => setIsCreateOpen(true)}>Create an order</Button>}/></div> : (
+        {ordersLoadFailed ? <div className="p-8 text-center"><p className="text-sm font-bold text-slate-700">Order data could not be loaded.</p><p className="mt-1 text-xs text-slate-500">Use Retry loading above to try again.</p></div> : orders.length === 0 ? <div className="p-6"><EmptyState title="No orders yet" description="Customer prescription and medicine requests will appear here." action={<Button variant="primary" onClick={() => setIsCreateOpen(true)}>Create an order</Button>}/></div> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left">
               <thead><tr className="bg-slate-50/80 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400"><th className="px-6 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Medication</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Updated</th><th className="px-6 py-3 text-right">Actions</th></tr></thead>
@@ -224,14 +238,14 @@ export const Dashboard: React.FC = () => {
   );
 };
 
-function MetricCard({ label, value, note, icon: Icon, tone, change }: { label: string; value: string; note: string; icon: LucideIcon; tone: 'teal' | 'amber' | 'indigo' | 'emerald'; change: string }) {
+function MetricCard({ label, value, note, icon: Icon, tone, change, badge }: { label: string; value: string; note: string; icon: LucideIcon; tone: 'teal' | 'amber' | 'indigo' | 'emerald'; change: string; badge?: string }) {
   const tones = {
     teal: { icon: 'bg-teal-50 text-teal-700', tag: 'bg-teal-50 text-teal-700' },
     amber: { icon: 'bg-amber-50 text-amber-700', tag: 'bg-amber-50 text-amber-800' },
     indigo: { icon: 'bg-indigo-50 text-indigo-700', tag: 'bg-indigo-50 text-indigo-700' },
     emerald: { icon: 'bg-emerald-50 text-emerald-700', tag: 'bg-emerald-50 text-emerald-700' },
   }[tone];
-  return <article className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">{label}</p><p className="mt-3 break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[27px]">{value}</p></div><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tones.icon}`}><Icon size={19}/></span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-medium text-slate-400">{note}</span><span className={`rounded-full px-2 py-1 text-[9px] font-extrabold ${tones.tag}`}>{change}</span></div></article>;
+  return <article className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5"><div className="flex items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400">{label}</p>{badge && <span className="rounded-full bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-800">{badge}</span>}</div><p className="mt-3 break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[27px]">{value}</p></div><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tones.icon}`}><Icon size={19}/></span></div><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-medium text-slate-400">{note}</span><span className={`rounded-full px-2 py-1 text-[9px] font-extrabold ${tones.tag}`}>{change}</span></div></article>;
 }
 
 function InsightCard({ label, value, detail }: { label: string; value: string; detail: string }) {

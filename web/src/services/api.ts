@@ -257,6 +257,25 @@ class ApiClient {
     return this.request<UserOrdersResponse>(`/orders/my-orders?skip=${skip}&limit=${limit}`);
   }
 
+  public async updateOrderQuantity(orderId: string, quantity: number): Promise<{
+    success: boolean;
+    message: string;
+    order_id: string;
+    old_quantity: number;
+    new_quantity: number;
+  }> {
+    const query = new URLSearchParams({ quantity: String(quantity) });
+    return this.request<{
+      success: boolean;
+      message: string;
+      order_id: string;
+      old_quantity: number;
+      new_quantity: number;
+    }>(`/orders/update-quantity/${encodeURIComponent(orderId)}?${query}`, {
+      method: 'PATCH',
+    });
+  }
+
   public async getWallet(): Promise<WalletSummary> {
     return this.request<WalletSummary>('/wallet');
   }

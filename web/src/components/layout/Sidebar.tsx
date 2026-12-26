@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   Users,
-  Pill,
   ChevronRight,
   Boxes,
   BarChart3,
@@ -22,7 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
   const navItems = [
     {
       name: 'Dashboard',
-      path: '/admin',
+      path: '/admin/dashboard',
       icon: LayoutDashboard,
       badge: null,
     },
@@ -57,16 +56,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
         )}
       >
         {/* Brand Header */}
-        <div className="h-18 px-6 flex items-center gap-3 border-b border-slate-100 py-5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-pharmacy-700 to-pharmacy-500 flex items-center justify-center text-white shadow-md shadow-pharmacy-600/30">
-            <Pill className="w-5 h-5 transform rotate-45" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-slate-900 tracking-tight">NetMedika</span>
-            </div>
-            <p className="text-xs text-slate-500 font-medium">Pharmacy Operations</p>
-          </div>
+        <div className="flex h-[72px] items-center border-b border-slate-100 px-6 py-4">
+          <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto max-w-full object-contain" />
         </div>
 
         {/* Navigation Items */}
@@ -78,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onCloseMobile, pending
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/admin'}
+              end={item.path === '/admin/dashboard'}
               onClick={onCloseMobile}
               className={({ isActive }) =>
                 cn(

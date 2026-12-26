@@ -32,7 +32,7 @@ export const Login: React.FC = () => {
       const user = await login(validation.data.email, validation.data.password);
       success('Welcome back', 'Your NetMedika session is ready.');
       const nextPath = user.role === 'admin'
-        ? (requestedPath === '/admin' || requestedPath?.startsWith('/admin/') ? requestedPath : '/admin')
+        ? (requestedPath === '/admin' || requestedPath?.startsWith('/admin/') ? requestedPath : '/admin/dashboard')
         : (requestedPath?.startsWith('/customer/') ? requestedPath : '/customer/dashboard');
       navigate(nextPath, { replace: true });
     } catch (err) {
