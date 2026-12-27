@@ -6,6 +6,7 @@ import { useNotification } from '../context/NotificationContext';
 import { api } from '../services/api';
 import { forgotPasswordSchema } from '../schemas/auth';
 import './Login.css';
+import { AuthLogo } from '../components/common/AuthLogo';
 
 export const ForgotPassword: React.FC = () => {
   const { error } = useNotification();
@@ -44,7 +45,7 @@ export const ForgotPassword: React.FC = () => {
 
     <section className="netmedika-login__panel flex min-h-screen items-center justify-center bg-white px-6 py-10 sm:px-10">
       <div className="netmedika-login__content w-full max-w-[390px]">
-        <Link to="/" className="netmedika-login__logo" aria-label="NetMedika home"><img src="/netmedika-auth-logo.png" alt="NetMedika" /></Link>
+        <Link to="/" className="netmedika-login__logo" aria-label="NetMedika home"><AuthLogo /></Link>
         <Link to="/login" className="auth-primary-link mb-8 inline-flex items-center gap-2 text-xs"><ArrowLeft size={15} /> Back to sign in</Link>
         <div className="mb-7">
           <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3FAF7] text-[#115E59]"><KeyRound size={19} /></div>
