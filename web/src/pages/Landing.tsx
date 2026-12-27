@@ -223,7 +223,7 @@ export const Landing: React.FC = () => {
             <img src="/netmedika-logo.png" alt="NetMedika" className="h-9 w-auto object-contain" />
           </a>
           <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">Supporting clearer medicine orders, one request at a time.</p>
-          <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#99F6E4] transition hover:gap-3 hover:text-white">Login to your workspace <ArrowRight size={15} /></Link>
+          <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#99F6E4] transition hover:gap-3 hover:text-white">Login to your Account <ArrowRight size={15} /></Link>
         </div>
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">Follow NetMedika</p>

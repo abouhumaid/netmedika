@@ -52,15 +52,6 @@
   display: block;
   width: auto;
   height: 3.5rem;
-  /* Shift the cyan logo ink to deep teal while preserving the navy ink. */
-  filter: url(#netmedika-deep-teal-logo);
-}
-
-.auth-logo-filter {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
 }
 
 .netmedika-login a.auth-primary-link {
