@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = Field(default="", validation_alias="SECRET_KEY")
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
-    refresh_token_expire_days: int = Field(default=30, gt=0)
+    refresh_token_expire_days: int = Field(default=3650, gt=0)
 
     cors_origins: Annotated[tuple[str, ...], NoDecode] = (
         "https://netmedika.vercel.app"

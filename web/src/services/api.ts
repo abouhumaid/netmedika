@@ -23,6 +23,7 @@ class ApiClient {
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
   private persistSession = false;
+  private refreshPromise: Promise<boolean> | null = null;
 
   constructor() {
     const storedAccess = localStorage.getItem('netmedika_access_token');
@@ -115,29 +116,38 @@ class ApiClient {
 
   private async tryRefreshToken(): Promise<boolean> {
     if (!this.refreshToken) return false;
-    try {
-      const res = await fetch(`${API_BASE}/auth/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: this.refreshToken }),
-      });
+    if (this.refreshPromise) return this.refreshPromise;
 
-      if (!res.ok) {
-        this.clearTokens();
+    this.refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: this.refreshToken }),
+        });
+
+        if (!res.ok) {
+          // A rejected refresh token is no longer usable. Network failures throw
+          // instead and leave the persisted credentials available for retry.
+          this.clearTokens();
+          return false;
+        }
+
+        const data: TokenResponse = await res.json();
+        this.setTokens(data.access_token, data.refresh_token);
+        return true;
+      } catch {
         return false;
+      } finally {
+        this.refreshPromise = null;
       }
+    })();
 
-      const data: TokenResponse = await res.json();
-      this.setTokens(data.access_token, data.refresh_token);
-      return true;
-    } catch {
-      this.clearTokens();
-      return false;
-    }
+    return this.refreshPromise;
   }
 
   // Auth Endpoints
-  public async login(email: string, password: string, persistSession = false): Promise<AuthResponse> {
+  public async login(email: string, password: string, persistSession = true): Promise<AuthResponse> {
     const data = await this.request<AuthResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),

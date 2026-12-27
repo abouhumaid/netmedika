@@ -30,8 +30,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const me = await api.getMe();
       setUser(me);
     } catch (err) {
-      console.warn('Session verification failed, logging out', err);
-      api.clearTokens();
+      // The API client clears credentials when the server rejects the refresh
+      // token. Keep them on transient network errors so the next request can retry.
+      console.warn('Could not restore the saved session', err);
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -42,7 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, [initAuth]);
 
-  const login = async (email: string, password: string, persistSession = false): Promise<User> => {
+  const login = async (email: string, password: string, persistSession = true): Promise<User> => {
     setIsLoading(true);
     try {
       const authRes = await api.login(email, password, persistSession);
