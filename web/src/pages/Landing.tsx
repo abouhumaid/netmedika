@@ -138,7 +138,7 @@ export const Landing: React.FC = () => {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-extrabold text-white shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:bg-[#99F6E4] hover:shadow-xl">
-              Open pharmacy portal <ArrowRight size={16} />
+              Open portal <ArrowRight size={16} />
             </Link>
             <a href="#testimonials" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 text-sm font-bold text-white transition duration-200 hover:-translate-y-1 hover:border-[#99F6E4]/60 hover:bg-white/10">
               What people say <ArrowDownRight size={16} />

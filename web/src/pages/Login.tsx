@@ -52,7 +52,6 @@ export const Login: React.FC = () => {
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8F5F2]">Medicine order platform</p>
           <h1 className="mt-4 text-4xl font-bold leading-tight text-white">We help you find the medicine you need.</h1>
           <p className="mt-4 max-w-sm text-base leading-7 text-white/85">Send a medicine request or prescription, and NetMedika searches across pharmacies to source it for you.</p>
-          <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-left text-sm leading-6 text-white/90 backdrop-blur-sm">Follow your request and get updates as we check availability and arrange the next steps.</div>
         </div>
       </section>
 
